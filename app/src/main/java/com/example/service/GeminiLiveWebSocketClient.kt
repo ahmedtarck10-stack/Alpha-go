@@ -3,6 +3,7 @@ package com.example.service
 import android.annotation.SuppressLint
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioRecord
@@ -195,6 +196,7 @@ class GeminiLiveWebSocketClient(
 
     private var savedAudioMode: Int? = null
     private var savedSpeakerphoneOn: Boolean? = null
+    private var liveAudioFocusRequest: AudioFocusRequest? = null
 
     private var pcmPlaybackChannel = Channel<Pair<Int, ByteArray>>(Channel.UNLIMITED)
     private val playbackGeneration = AtomicInteger(0)
@@ -294,8 +296,47 @@ class GeminiLiveWebSocketClient(
                 if (am.mode != AudioManager.MODE_NORMAL) {
                     am.mode = AudioManager.MODE_NORMAL
                 }
+                if (am.isMicrophoneMute) {
+                    am.isMicrophoneMute = false
+                }
             } catch (t: Throwable) {
                 Log.w(TAG, "Could not configure AudioManager mode: ${t.message}")
+            }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun requestLiveAudioFocus() {
+        val ctx = appContext ?: return
+        val am = runCatching { ctx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager }.getOrNull() ?: return
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val req = liveAudioFocusRequest ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build()
+                    )
+                    .setAcceptsDelayedFocusGain(false)
+                    .build()
+                    .also { liveAudioFocusRequest = it }
+                am.requestAudioFocus(req)
+            } else {
+                am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun abandonLiveAudioFocus() {
+        val ctx = appContext ?: return
+        val am = runCatching { ctx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager }.getOrNull() ?: return
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                liveAudioFocusRequest?.let { am.abandonAudioFocusRequest(it) }
+            } else {
+                am.abandonAudioFocus(null)
             }
         }
     }
@@ -930,6 +971,7 @@ Mandatory rules:
             runCatching {
                 track.setVolume(AudioTrack.getMaxVolume())
             }
+            requestLiveAudioFocus()
             try {
                 track.play()
                 for ((gen, pcmChunk) in pcmPlaybackChannel) {
@@ -973,6 +1015,7 @@ Mandatory rules:
             } finally {
                 isAiAudioPlaying.set(false)
                 _liveRmsDb.value = 0f
+                abandonLiveAudioFocus()
                 try {
                     track.stop()
                     track.release()
@@ -992,7 +1035,7 @@ Mandatory rules:
                 AudioFormat.ENCODING_PCM_16BIT
             ).coerceAtLeast(PCM_CHUNK_BYTES * 2)
 
-            var recorder = tryCreateAudioRecord(MediaRecorder.AudioSource.VOICE_COMMUNICATION, minBuffer)
+            var recorder = tryCreateAudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, minBuffer)
             if (recorder == null) {
                 recorder = tryCreateAudioRecord(MediaRecorder.AudioSource.MIC, minBuffer)
             }

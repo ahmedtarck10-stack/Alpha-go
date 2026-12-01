@@ -226,7 +226,7 @@ fun GeminiLiveVoiceScreen(
                     .statusBarsPadding()
                     .navigationBarsPadding()
                     .imePadding()
-                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
@@ -330,8 +330,8 @@ fun GeminiLiveVoiceScreen(
                     verticalArrangement = Arrangement.Center,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1.45f)
-                        .padding(top = 2.dp)
+                        .weight(1.85f)
+                        .padding(top = 0.dp)
                 ) {
                     Box(
                         modifier = Modifier
@@ -367,12 +367,12 @@ fun GeminiLiveVoiceScreen(
                         text = "ألفا جو لايف • Alpha Go Live",
                         fontFamily = com.example.ui.theme.CairoFontFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp,
+                        fontSize = 15.sp,
                         color = com.example.ui.theme.GoldAccent,
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     GeminiLiveEqualizerBars(
                         state = voiceCallState,
@@ -380,7 +380,7 @@ fun GeminiLiveVoiceScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
                 // 3. Dedicated AI & Conversation Response Section
                 val responseScrollState = rememberScrollState()
@@ -394,7 +394,7 @@ fun GeminiLiveVoiceScreen(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(112.dp)
+                        .height(96.dp)
                         .padding(horizontal = 4.dp),
                     shape = RoundedCornerShape(22.dp),
                     color = responseCardBgColor,

@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -162,6 +163,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         configureAppCheck(this, intent)
+        volumeControlStream = AudioManager.STREAM_MUSIC
         enableEdgeToEdge()
 
         setContent {
@@ -482,7 +484,7 @@ fun RamsesApp(viewModel: RamsesViewModel) {
     var showModelSelectorDialog by remember { mutableStateOf(false) }
     var showContactDialog by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
-    var showBrandIntroSplash by rememberSaveable { mutableStateOf(true) }
+    var showBrandIntroSplash by rememberSaveable { mutableStateOf(!isRobolectricRuntime()) }
     var showOpeningSplash by rememberSaveable { mutableStateOf(true) }
     val uiPrefs = remember {
         context.getSharedPreferences("alpha_go_ui_prefs", android.content.Context.MODE_PRIVATE)
@@ -898,7 +900,7 @@ fun RamsesApp(viewModel: RamsesViewModel) {
                                     BoxWithConstraints(
                                         modifier = Modifier.fillMaxSize()
                                     ) {
-                                        val adaptiveStageHeight = (maxHeight * 0.94f).coerceIn(260.dp, 540.dp)
+                                        val adaptiveStageHeight = (maxHeight * 0.96f).coerceIn(300.dp, 680.dp)
                                         Box(
                                             modifier = Modifier
                                                 .fillMaxSize()
@@ -935,7 +937,7 @@ fun RamsesApp(viewModel: RamsesViewModel) {
                                                         activeAnimGlbIndex = it.glbIndex
                                                         choreographedFacialId = it.facialExpression
                                                     }
-                                                    if (!isGeminiLiveActive && !isModelSpeakingNow) {
+                                                    if (!isGeminiLiveActive && !isLoading) {
                                                         viewModel.playHiroTapClip()
                                                     }
                                                 },
@@ -1060,7 +1062,7 @@ fun RamsesApp(viewModel: RamsesViewModel) {
                                             Box(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
-                                                    .height(206.dp)
+                                                    .height(268.dp)
                                                     .padding(bottom = 4.dp)
                                             ) {
                                                 InteractiveCharacter3DView(
@@ -1084,7 +1086,7 @@ fun RamsesApp(viewModel: RamsesViewModel) {
                                                             activeAnimGlbIndex = it.glbIndex
                                                             choreographedFacialId = it.facialExpression
                                                         }
-                                                        if (!isGeminiLiveActive && !isModelSpeakingNow) {
+                                                        if (!isGeminiLiveActive && !isLoading) {
                                                             viewModel.playHiroTapClip()
                                                         }
                                                     },

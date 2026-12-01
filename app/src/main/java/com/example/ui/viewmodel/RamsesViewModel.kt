@@ -1434,20 +1434,26 @@ class RamsesViewModel(application: Application) : AndroidViewModel(application) 
                     speechHelper.stopListening()
                     _voiceCallState.value = VoiceCallState.SPEAKING
                     val langTag = resolveSpeechLanguageTag(finalText)
-
-                    ttsHelper.speak(finalText, languageCode = langTag) {
+                    val onVoiceDone: () -> Unit = {
                         viewModelScope.launch {
                             // Wait for loudspeaker reverb to decay before reopening SpeechRecognizer
                             delay(550)
                             if (
                                 _isGeminiLiveActive.value &&
                                 _usingFallbackLocalVoice.value &&
-                                !ttsHelper.isSpeaking.value
+                                !ttsHelper.isSpeaking.value &&
+                                !hiroVoiceHelper.isPlaying.value
                             ) {
                                 _voiceCallState.value = VoiceCallState.LISTENING
                                 speechHelper.startListening(langTag)
                             }
                         }
+                    }
+
+                    if (langTag.startsWith("ar") && !ttsHelper.isArabicVoiceAvailable()) {
+                        hiroVoiceHelper.playNextTapReaction(onVoiceDone)
+                    } else {
+                        ttsHelper.speak(finalText, languageCode = langTag, onDoneCallback = onVoiceDone)
                     }
                 } else if (_isAutoSpeakEnabled.value && finalText.isNotBlank() && !result.isError) {
                     speechHelper.stopListening()
@@ -1590,14 +1596,20 @@ class RamsesViewModel(application: Application) : AndroidViewModel(application) 
             }
         }
 
-        ttsHelper.speak(greeting, languageCode = langTag) {
-            beginListeningSafely()
+        if (!isEnglish && !ttsHelper.isArabicVoiceAvailable()) {
+            hiroVoiceHelper.playGreeting {
+                beginListeningSafely()
+            }
+        } else {
+            ttsHelper.speak(greeting, languageCode = langTag) {
+                beginListeningSafely()
+            }
         }
 
         // Safety watchdog in case device OEM TTS engine lacks voice data or delays initialization
         viewModelScope.launch {
             delay(4500)
-            if (_isGeminiLiveActive.value && _usingFallbackLocalVoice.value && !ttsHelper.isSpeaking.value) {
+            if (_isGeminiLiveActive.value && _usingFallbackLocalVoice.value && !ttsHelper.isSpeaking.value && !hiroVoiceHelper.isPlaying.value) {
                 beginListeningSafely()
             }
         }

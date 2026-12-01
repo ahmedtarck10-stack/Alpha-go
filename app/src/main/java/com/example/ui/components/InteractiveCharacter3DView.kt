@@ -372,7 +372,7 @@ private fun CharacterFilamentViewport(
             isStaticMorphAvatar = !hasRiggedClips
 
             val targetScale = base * zoomFactor
-            val centeredY = -(centerY * targetScale) - 0.01f
+            val centeredY = -(centerY * targetScale)
             runCatching {
                 resolved.rotation = Rotation(x = userRotationX, y = userRotationY % 360f, z = 0f)
                 resolved.position = Position(x = 0f, y = centeredY, z = 0f)
@@ -422,7 +422,7 @@ private fun CharacterFilamentViewport(
         val centerY = characterCenterYCache.getOrPut(node) {
             runCatching { node.boundingBox.center[1] }.getOrDefault(0.90f)
         }
-        val centeredY = -(centerY * targetScale) - 0.01f
+        val centeredY = -(centerY * targetScale)
         runCatching {
             node.rotation = Rotation(x = userRotationX, y = (baseRotationY + userRotationY) % 360f, z = 0f)
             node.position = Position(x = 0f, y = centeredY, z = 0f)
@@ -470,7 +470,7 @@ private fun CharacterFilamentViewport(
                 val centerY = characterCenterYCache.getOrPut(node) {
                     runCatching { node.boundingBox.center[1] }.getOrDefault(0.90f)
                 }
-                val centeredY = -(centerY * normalizedBaseScale * zoomFactor) - 0.01f
+                val centeredY = -(centerY * normalizedBaseScale * zoomFactor)
                 runCatching {
                     node.rotation = Rotation(
                         x = userRotationX,
@@ -494,10 +494,10 @@ private fun CharacterFilamentViewport(
         val safeW = maxWidth.value.coerceAtLeast(1f)
         val safeH = maxHeight.value.coerceAtLeast(1f)
         val aspect = safeW / safeH
-        val adaptiveZ = if (aspect > 0.85f) {
-            1.26f * (aspect / 0.85f).coerceIn(1.0f, 1.45f)
+        val adaptiveZ = if (aspect < 0.58f) {
+            1.54f * (0.58f / aspect).coerceIn(1.0f, 1.32f)
         } else {
-            1.26f
+            1.54f
         }
         val framedCameraPos = remember(adaptiveZ) {
             Position(x = 0f, y = 0.0f, z = adaptiveZ)

@@ -2,6 +2,8 @@ package com.example.service
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.Handler
@@ -48,6 +50,10 @@ class HiroVoiceAudioHelper(context: Context) {
 
     private val appContext = context.applicationContext
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val audioManager = runCatching {
+        appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    }.getOrNull()
+    private var audioFocusRequest: AudioFocusRequest? = null
     private var mediaPlayer: MediaPlayer? = null
     private var tapClipIndex = 0
 
@@ -66,6 +72,39 @@ class HiroVoiceAudioHelper(context: Context) {
                 Class.forName("org.robolectric.Robolectric")
                 true
             }.getOrDefault(false)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun requestFocus() {
+        val am = audioManager ?: return
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val req = audioFocusRequest ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build()
+                    )
+                    .build()
+                    .also { audioFocusRequest = it }
+                am.requestAudioFocus(req)
+            } else {
+                am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun abandonFocus() {
+        val am = audioManager ?: return
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                audioFocusRequest?.let { am.abandonAudioFocusRequest(it) }
+            } else {
+                am.abandonAudioFocus(null)
+            }
+        }
     }
 
     fun playGreeting(onFinished: (() -> Unit)? = null) {
@@ -87,6 +126,7 @@ class HiroVoiceAudioHelper(context: Context) {
         stop()
 
         runCatching {
+            requestFocus()
             val afd = appContext.resources.openRawResourceFd(clip.rawResId)
             val player = MediaPlayer().apply {
                 setAudioAttributes(
@@ -154,6 +194,7 @@ class HiroVoiceAudioHelper(context: Context) {
             if (player.isPlaying) player.stop()
         }
         runCatching { player.release() }
+        abandonFocus()
     }
 
     fun stop() {
@@ -169,6 +210,7 @@ class HiroVoiceAudioHelper(context: Context) {
             }
             runCatching { current.release() }
         }
+        abandonFocus()
     }
 
     fun release() {

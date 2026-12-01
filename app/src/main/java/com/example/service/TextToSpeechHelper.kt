@@ -2,7 +2,10 @@ package com.example.service
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
@@ -17,8 +20,13 @@ class TextToSpeechHelper(context: Context) {
 
     private val appContext = context.applicationContext
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val audioManager = runCatching {
+        appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    }.getOrNull()
+    private var audioFocusRequest: AudioFocusRequest? = null
     private var tts: TextToSpeech? = null
     private var isInitialized = false
+    private var isInitFailed = false
 
     private val _isSpeaking = MutableStateFlow(false)
     val isSpeaking: StateFlow<Boolean> = _isSpeaking.asStateFlow()
@@ -47,6 +55,7 @@ class TextToSpeechHelper(context: Context) {
     private var currentDoneCallback: (() -> Unit)? = null
 
     private var pendingSpeak: Triple<String, String?, (() -> Unit)?>? = null
+    private val pendingToken = Any()
     private val watchdogToken = Any()
 
     private val fallbackProgressRunnable = object : Runnable {
@@ -94,6 +103,7 @@ class TextToSpeechHelper(context: Context) {
                     tts?.setPitch(preferredPitch)
                     tts?.setSpeechRate(1.06f)
                     isInitialized = true
+                    isInitFailed = false
 
                     tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                         override fun onStart(utteranceId: String?) {
@@ -116,6 +126,7 @@ class TextToSpeechHelper(context: Context) {
                             if (utteranceId != null && utteranceId != activeUtteranceId) return
                             mainHandler.removeCallbacks(fallbackProgressRunnable)
                             mainHandler.removeCallbacksAndMessages(watchdogToken)
+                            abandonSpeechAudioFocus()
                             clearProgressState()
                             _isSpeaking.value = false
                             mainHandler.post {
@@ -130,6 +141,7 @@ class TextToSpeechHelper(context: Context) {
                             if (utteranceId != null && utteranceId != activeUtteranceId) return
                             mainHandler.removeCallbacks(fallbackProgressRunnable)
                             mainHandler.removeCallbacksAndMessages(watchdogToken)
+                            abandonSpeechAudioFocus()
                             clearProgressState()
                             _isSpeaking.value = false
                             mainHandler.post {
@@ -143,6 +155,7 @@ class TextToSpeechHelper(context: Context) {
                             if (utteranceId != null && utteranceId != activeUtteranceId) return
                             mainHandler.removeCallbacks(fallbackProgressRunnable)
                             mainHandler.removeCallbacksAndMessages(watchdogToken)
+                            abandonSpeechAudioFocus()
                             clearProgressState()
                             _isSpeaking.value = false
                             Log.w("TTS", "TTS error code: $errorCode")
@@ -154,6 +167,7 @@ class TextToSpeechHelper(context: Context) {
                         }
                     })
 
+                    mainHandler.removeCallbacksAndMessages(pendingToken)
                     val queued = pendingSpeak
                     if (queued != null) {
                         pendingSpeak = null
@@ -163,6 +177,8 @@ class TextToSpeechHelper(context: Context) {
                     }
                 } else {
                     Log.e("TTS", "TextToSpeech init failed with status: $status")
+                    isInitFailed = true
+                    mainHandler.removeCallbacksAndMessages(pendingToken)
                     val queued = pendingSpeak
                     pendingSpeak = null
                     queued?.third?.let { cb -> mainHandler.post { cb.invoke() } }
@@ -172,11 +188,66 @@ class TextToSpeechHelper(context: Context) {
             Log.e("TTS", "TextToSpeech service unavailable: ${e.message}")
             tts = null
             isInitialized = false
+            isInitFailed = true
         }
     }
 
-    private fun applyArabicLanguageFallback() {
-        val engine = tts ?: return
+    @Suppress("DEPRECATION")
+    private fun requestSpeechAudioFocus() {
+        val am = audioManager ?: return
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val req = audioFocusRequest ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build()
+                    )
+                    .setAcceptsDelayedFocusGain(false)
+                    .build()
+                    .also { audioFocusRequest = it }
+                am.requestAudioFocus(req)
+            } else {
+                am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun abandonSpeechAudioFocus() {
+        val am = audioManager ?: return
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                audioFocusRequest?.let { am.abandonAudioFocusRequest(it) }
+            } else {
+                am.abandonAudioFocus(null)
+            }
+        }
+    }
+
+    fun isArabicVoiceAvailable(): Boolean {
+        val engine = tts ?: return false
+        if (!isInitialized || isInitFailed) return false
+        val candidates = listOf(
+            Locale.forLanguageTag("ar-EG"),
+            Locale.forLanguageTag("ar-SA"),
+            Locale.forLanguageTag("ar")
+        )
+        for (loc in candidates) {
+            val res = runCatching { engine.isLanguageAvailable(loc) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
+            if (res >= TextToSpeech.LANG_AVAILABLE) return true
+        }
+        return runCatching {
+            engine.voices?.any { voice ->
+                voice.locale.language.equals("ar", ignoreCase = true) &&
+                    voice.features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) != true
+            } == true
+        }.getOrDefault(false)
+    }
+
+    private fun applyArabicLanguageFallback(): Boolean {
+        val engine = tts ?: return false
         val candidates = listOf(
             Locale.forLanguageTag("ar-EG"),
             Locale.forLanguageTag("ar-SA"),
@@ -185,10 +256,11 @@ class TextToSpeechHelper(context: Context) {
         for (loc in candidates) {
             val res = runCatching { engine.setLanguage(loc) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
             if (res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED) {
-                return
+                return true
             }
         }
         runCatching { engine.language = Locale.getDefault() }
+        return false
     }
 
     private fun isLikelyMaleVoice(voiceName: String): Boolean {
@@ -215,7 +287,7 @@ class TextToSpeechHelper(context: Context) {
                 val notInstalled = voice.features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) == true
                 !notInstalled
             }
-            val pool = if (installedVoices.isNotEmpty()) installedVoices else allVoices.toList()
+            val pool = installedVoices.ifEmpty { return 1.15f }
 
             val chosen = if (isEnglish) {
                 pool
@@ -278,7 +350,12 @@ class TextToSpeechHelper(context: Context) {
     }
 
     fun speak(text: String, languageCode: String? = null, onDoneCallback: (() -> Unit)? = null) {
-        if (!isInitialized || tts == null) {
+        if (isInitFailed || tts == null) {
+            mainHandler.post { onDoneCallback?.invoke() }
+            return
+        }
+        if (!isInitialized) {
+            mainHandler.removeCallbacksAndMessages(pendingToken)
             pendingSpeak = Triple(text, languageCode, onDoneCallback)
             mainHandler.postDelayed({
                 val queued = pendingSpeak
@@ -289,9 +366,10 @@ class TextToSpeechHelper(context: Context) {
                     pendingSpeak = null
                     queued.third?.invoke()
                 }
-            }, 1500)
+            }, pendingToken, 4000L)
             return
         }
+        mainHandler.removeCallbacksAndMessages(pendingToken)
         pendingSpeak = null
         stop()
 
@@ -343,6 +421,8 @@ class TextToSpeechHelper(context: Context) {
             Log.w("TTS", "Error setting language", e)
         }
 
+        requestSpeechAudioFocus()
+
         val utteranceId = "ramses_speech_${System.currentTimeMillis()}"
         activeUtteranceId = utteranceId
         activeCleanedText = cleaned
@@ -352,12 +432,18 @@ class TextToSpeechHelper(context: Context) {
         _spokenRange.value = IntRange.EMPTY
         _currentWord.value = cleaned.substringBefore(' ').trim()
 
+        val speechParams = Bundle().apply {
+            putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC)
+            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
+        }
+
         _isSpeaking.value = true
         val speakStatus = runCatching {
-            tts?.speak(cleaned, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+            tts?.speak(cleaned, TextToSpeech.QUEUE_FLUSH, speechParams, utteranceId)
         }.getOrDefault(TextToSpeech.ERROR)
 
         if (speakStatus == TextToSpeech.ERROR) {
+            abandonSpeechAudioFocus()
             clearProgressState()
             _isSpeaking.value = false
             val cb = currentDoneCallback
@@ -376,6 +462,7 @@ class TextToSpeechHelper(context: Context) {
             if (runCatching { tts?.isSpeaking == true }.getOrDefault(false)) {
                 scheduleWatchdogCheck(2000L)
             } else {
+                abandonSpeechAudioFocus()
                 clearProgressState()
                 _isSpeaking.value = false
                 val cb = currentDoneCallback
@@ -386,10 +473,12 @@ class TextToSpeechHelper(context: Context) {
     }
 
     fun stop() {
+        mainHandler.removeCallbacksAndMessages(pendingToken)
         pendingSpeak = null
         mainHandler.removeCallbacks(fallbackProgressRunnable)
         mainHandler.removeCallbacksAndMessages(watchdogToken)
         runCatching { tts?.stop() }
+        abandonSpeechAudioFocus()
         clearProgressState()
         _isSpeaking.value = false
         currentDoneCallback = null
@@ -400,6 +489,7 @@ class TextToSpeechHelper(context: Context) {
         mainHandler.removeCallbacksAndMessages(null)
         runCatching { tts?.stop() }
         runCatching { tts?.shutdown() }
+        abandonSpeechAudioFocus()
         tts = null
         clearProgressState()
         _isSpeaking.value = false
