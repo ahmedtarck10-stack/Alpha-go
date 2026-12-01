@@ -46,6 +46,9 @@ class TextToSpeechHelper(context: Context) {
 
     private var currentDoneCallback: (() -> Unit)? = null
 
+    private var pendingSpeak: Triple<String, String?, (() -> Unit)?>? = null
+    private val watchdogToken = Any()
+
     private val fallbackProgressRunnable = object : Runnable {
         override fun run() {
             if (!_isSpeaking.value || receivedNativeRangeCallback) return
@@ -77,24 +80,19 @@ class TextToSpeechHelper(context: Context) {
         try {
             tts = TextToSpeech(appContext) { status ->
                 if (status == TextToSpeech.SUCCESS) {
-                    val arabicLocale = Locale.forLanguageTag("ar-EG")
-                    val result = tts?.setLanguage(arabicLocale)
-                    if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                        tts?.language = Locale.getDefault()
-                    }
+                    applyArabicLanguageFallback()
                     try {
                         tts?.setAudioAttributes(
                             AudioAttributes.Builder()
-                                .setUsage(AudioAttributes.USAGE_ASSISTANT)
+                                .setUsage(AudioAttributes.USAGE_MEDIA)
                                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                                 .build()
                         )
                     } catch (_: Exception) {}
 
                     val preferredPitch = selectPreferredCharacterVoice(isEnglish = false)
-                    // Hiro Hamada ("هيرو حمادة") energetic 13yo Egyptian boy cadence (~225 Hz F0)
                     tts?.setPitch(preferredPitch)
-                    tts?.setSpeechRate(1.08f)
+                    tts?.setSpeechRate(1.06f)
                     isInitialized = true
 
                     tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
@@ -102,7 +100,6 @@ class TextToSpeechHelper(context: Context) {
                             if (utteranceId != null && utteranceId == activeUtteranceId) {
                                 _isSpeaking.value = true
                                 receivedNativeRangeCallback = false
-                                // Start fallback word cursor in case OEM engine doesn't dispatch onRangeStart
                                 mainHandler.postDelayed(fallbackProgressRunnable, 220L)
                             }
                         }
@@ -116,7 +113,9 @@ class TextToSpeechHelper(context: Context) {
                         }
 
                         override fun onDone(utteranceId: String?) {
-                            mainHandler.removeCallbacksAndMessages(null)
+                            if (utteranceId != null && utteranceId != activeUtteranceId) return
+                            mainHandler.removeCallbacks(fallbackProgressRunnable)
+                            mainHandler.removeCallbacksAndMessages(watchdogToken)
                             clearProgressState()
                             _isSpeaking.value = false
                             mainHandler.post {
@@ -128,7 +127,9 @@ class TextToSpeechHelper(context: Context) {
 
                         @Deprecated("Deprecated in Java")
                         override fun onError(utteranceId: String?) {
-                            mainHandler.removeCallbacksAndMessages(null)
+                            if (utteranceId != null && utteranceId != activeUtteranceId) return
+                            mainHandler.removeCallbacks(fallbackProgressRunnable)
+                            mainHandler.removeCallbacksAndMessages(watchdogToken)
                             clearProgressState()
                             _isSpeaking.value = false
                             mainHandler.post {
@@ -139,7 +140,9 @@ class TextToSpeechHelper(context: Context) {
                         }
 
                         override fun onError(utteranceId: String?, errorCode: Int) {
-                            mainHandler.removeCallbacksAndMessages(null)
+                            if (utteranceId != null && utteranceId != activeUtteranceId) return
+                            mainHandler.removeCallbacks(fallbackProgressRunnable)
+                            mainHandler.removeCallbacksAndMessages(watchdogToken)
                             clearProgressState()
                             _isSpeaking.value = false
                             Log.w("TTS", "TTS error code: $errorCode")
@@ -150,8 +153,19 @@ class TextToSpeechHelper(context: Context) {
                             }
                         }
                     })
+
+                    val queued = pendingSpeak
+                    if (queued != null) {
+                        pendingSpeak = null
+                        mainHandler.post {
+                            speak(queued.first, queued.second, queued.third)
+                        }
+                    }
                 } else {
                     Log.e("TTS", "TextToSpeech init failed with status: $status")
+                    val queued = pendingSpeak
+                    pendingSpeak = null
+                    queued?.third?.let { cb -> mainHandler.post { cb.invoke() } }
                 }
             }
         } catch (e: Exception) {
@@ -161,9 +175,25 @@ class TextToSpeechHelper(context: Context) {
         }
     }
 
+    private fun applyArabicLanguageFallback() {
+        val engine = tts ?: return
+        val candidates = listOf(
+            Locale.forLanguageTag("ar-EG"),
+            Locale.forLanguageTag("ar-SA"),
+            Locale.forLanguageTag("ar")
+        )
+        for (loc in candidates) {
+            val res = runCatching { engine.setLanguage(loc) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
+            if (res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED) {
+                return
+            }
+        }
+        runCatching { engine.language = Locale.getDefault() }
+    }
+
     private fun isLikelyMaleVoice(voiceName: String): Boolean {
         val lower = voiceName.lowercase(Locale.ROOT)
-        return lower.contains("male") && !lower.contains("female") ||
+        return (lower.contains("male") && !lower.contains("female")) ||
             lower.contains("ard") ||
             lower.contains("are") ||
             lower.contains("iom") ||
@@ -174,51 +204,58 @@ class TextToSpeechHelper(context: Context) {
     }
 
     /**
-     * Selects a crisp youth/male voice aligned with Hiro Hamada's vocal timbre (~225 Hz median F0)
-     * and returns the exact pitch multiplier needed (raising adult male ~125 Hz base to ~225 Hz,
-     * or slightly grounding a female fallback voice).
+     * Selects an installed voice (prioritizing local/offline voices so playback never silently
+     * drops on disconnected/uninstalled network voices) and adjusts pitch for Hiro's teen cadence.
      */
     private fun selectPreferredCharacterVoice(isEnglish: Boolean): Float {
-        val engine = tts ?: return 1.28f
+        val engine = tts ?: return 1.15f
         return runCatching {
-            val allVoices = engine.voices ?: return 1.28f
+            val allVoices = engine.voices ?: return 1.15f
+            val installedVoices = allVoices.filter { voice ->
+                val notInstalled = voice.features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) == true
+                !notInstalled
+            }
+            val pool = if (installedVoices.isNotEmpty()) installedVoices else allVoices.toList()
+
             val chosen = if (isEnglish) {
-                allVoices
-                    .filter { it.locale.language.equals("en", ignoreCase = true) && !it.isNetworkConnectionRequired }
+                pool
+                    .filter { it.locale.language.equals("en", ignoreCase = true) }
                     .sortedWith(
-                        compareByDescending<android.speech.tts.Voice> {
-                            it.name.contains("boy", ignoreCase = true) ||
-                                it.name.contains("youth", ignoreCase = true) ||
-                                it.name.contains("iom", ignoreCase = true) ||
-                                it.name.contains("iol", ignoreCase = true) ||
-                                it.name.contains("tpd", ignoreCase = true)
-                        }.thenByDescending {
-                            isLikelyMaleVoice(it.name)
-                        }.thenByDescending { it.quality }
+                        compareBy<android.speech.tts.Voice> { it.isNetworkConnectionRequired }
+                            .thenByDescending {
+                                it.name.contains("boy", ignoreCase = true) ||
+                                    it.name.contains("youth", ignoreCase = true) ||
+                                    it.name.contains("iom", ignoreCase = true) ||
+                                    it.name.contains("iol", ignoreCase = true) ||
+                                    it.name.contains("tpd", ignoreCase = true)
+                            }
+                            .thenByDescending { isLikelyMaleVoice(it.name) }
+                            .thenByDescending { it.quality }
                     )
                     .firstOrNull()
             } else {
-                val arVoices = allVoices.filter {
-                    it.locale.language.equals("ar", ignoreCase = true)
-                }
-                arVoices
+                pool
+                    .filter { it.locale.language.equals("ar", ignoreCase = true) }
                     .sortedWith(
-                        compareByDescending<android.speech.tts.Voice> {
-                            isLikelyMaleVoice(it.name)
-                        }.thenByDescending {
-                            it.locale.country.equals("EG", ignoreCase = true)
-                        }.thenBy { it.isNetworkConnectionRequired }
+                        compareBy<android.speech.tts.Voice> { it.isNetworkConnectionRequired }
+                            .thenByDescending { isLikelyMaleVoice(it.name) }
+                            .thenByDescending { it.locale.country.equals("EG", ignoreCase = true) }
                             .thenByDescending { it.quality }
                     )
                     .firstOrNull()
             }
+
             if (chosen != null) {
-                engine.voice = chosen
-                if (isLikelyMaleVoice(chosen.name)) 1.32f else 0.96f
+                val res = engine.setVoice(chosen)
+                if (res == TextToSpeech.SUCCESS) {
+                    if (isLikelyMaleVoice(chosen.name)) 1.24f else 0.98f
+                } else {
+                    1.15f
+                }
             } else {
-                1.28f
+                1.15f
             }
-        }.getOrDefault(1.28f)
+        }.getOrDefault(1.15f)
     }
 
     private fun updateSpokenProgress(text: String, start: Int, end: Int) {
@@ -242,15 +279,20 @@ class TextToSpeechHelper(context: Context) {
 
     fun speak(text: String, languageCode: String? = null, onDoneCallback: (() -> Unit)? = null) {
         if (!isInitialized || tts == null) {
+            pendingSpeak = Triple(text, languageCode, onDoneCallback)
             mainHandler.postDelayed({
-                if (isInitialized && tts != null) {
-                    speak(text, languageCode, onDoneCallback)
-                } else {
-                    onDoneCallback?.invoke()
+                val queued = pendingSpeak
+                if (queued != null && isInitialized && tts != null) {
+                    pendingSpeak = null
+                    speak(queued.first, queued.second, queued.third)
+                } else if (queued != null && (!isInitialized || tts == null)) {
+                    pendingSpeak = null
+                    queued.third?.invoke()
                 }
-            }, 600)
+            }, 1500)
             return
         }
+        pendingSpeak = null
         stop()
 
         currentDoneCallback = onDoneCallback
@@ -290,15 +332,12 @@ class TextToSpeechHelper(context: Context) {
                 tts?.language = Locale.ENGLISH
                 val pitch = selectPreferredCharacterVoice(isEnglish = true)
                 tts?.setPitch(pitch)
-                tts?.setSpeechRate(1.08f)
+                tts?.setSpeechRate(1.06f)
             } else {
-                val arResult = tts?.setLanguage(Locale.forLanguageTag("ar-EG"))
-                if (arResult == TextToSpeech.LANG_MISSING_DATA || arResult == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    tts?.language = Locale.forLanguageTag("ar")
-                }
+                applyArabicLanguageFallback()
                 val pitch = selectPreferredCharacterVoice(isEnglish = false)
                 tts?.setPitch(pitch)
-                tts?.setSpeechRate(1.08f)
+                tts?.setSpeechRate(1.06f)
             }
         } catch (e: Exception) {
             Log.w("TTS", "Error setting language", e)
@@ -343,11 +382,13 @@ class TextToSpeechHelper(context: Context) {
                 currentDoneCallback = null
                 cb?.invoke()
             }
-        }, delayMs)
+        }, watchdogToken, delayMs)
     }
 
     fun stop() {
-        mainHandler.removeCallbacksAndMessages(null)
+        pendingSpeak = null
+        mainHandler.removeCallbacks(fallbackProgressRunnable)
+        mainHandler.removeCallbacksAndMessages(watchdogToken)
         runCatching { tts?.stop() }
         clearProgressState()
         _isSpeaking.value = false
@@ -355,6 +396,7 @@ class TextToSpeechHelper(context: Context) {
     }
 
     fun shutdown() {
+        pendingSpeak = null
         mainHandler.removeCallbacksAndMessages(null)
         runCatching { tts?.stop() }
         runCatching { tts?.shutdown() }

@@ -330,8 +330,8 @@ fun GeminiLiveVoiceScreen(
                     verticalArrangement = Arrangement.Center,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1.18f)
-                        .padding(top = 6.dp)
+                        .weight(1.45f)
+                        .padding(top = 2.dp)
                 ) {
                     Box(
                         modifier = Modifier
@@ -394,7 +394,7 @@ fun GeminiLiveVoiceScreen(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(126.dp)
+                        .height(112.dp)
                         .padding(horizontal = 4.dp),
                     shape = RoundedCornerShape(22.dp),
                     color = responseCardBgColor,

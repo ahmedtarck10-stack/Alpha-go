@@ -295,6 +295,9 @@ fun SideMenuDrawer(
                     drawStarryDrawerBackdrop()
                 }
         ) {
+            CompositionLocalProvider(
+                LocalLayoutDirection provides if (isArabic) LayoutDirection.Rtl else LayoutDirection.Ltr
+            ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -707,6 +710,7 @@ fun SideMenuDrawer(
                     },
                     modifier = Modifier.testTag("drawer_sign_out_item")
                 )
+            }
             }
         }
     }

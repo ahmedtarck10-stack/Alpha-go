@@ -87,20 +87,19 @@ class HiroVoiceAudioHelper(context: Context) {
         stop()
 
         runCatching {
-            val player = MediaPlayer.create(appContext, clip.rawResId)
-            if (player == null) {
-                Log.w("HiroVoice", "Could not create MediaPlayer for clip ${clip.name}")
-                onFinished?.invoke()
-                return
-            }
-
-            runCatching {
-                player.setAudioAttributes(
+            val afd = appContext.resources.openRawResourceFd(clip.rawResId)
+            val player = MediaPlayer().apply {
+                setAudioAttributes(
                     AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ASSISTANT)
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                         .build()
                 )
+                afd.use { fd ->
+                    setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
+                }
+                setVolume(1.0f, 1.0f)
+                prepare()
             }
 
             mediaPlayer = player

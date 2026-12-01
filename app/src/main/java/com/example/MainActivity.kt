@@ -627,8 +627,9 @@ fun RamsesApp(viewModel: RamsesViewModel) {
         }
     }
 
+    val appLayoutDirection = if (appLanguage == AppLanguage.ARABIC) LayoutDirection.Rtl else LayoutDirection.Ltr
     CompositionLocalProvider(
-        LocalLayoutDirection provides if (appLanguage == AppLanguage.ARABIC) LayoutDirection.Rtl else LayoutDirection.Ltr
+        LocalLayoutDirection provides appLayoutDirection
     ) {
         Box(
             modifier = Modifier
@@ -636,6 +637,7 @@ fun RamsesApp(viewModel: RamsesViewModel) {
                 .background(Color.Black)
         ) {
             if (!isGeminiLiveActive) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 ModalNavigationDrawer(
                     drawerState = drawerState,
                 drawerContent = {
@@ -686,6 +688,7 @@ fun RamsesApp(viewModel: RamsesViewModel) {
                     )
                 }
             ) {
+                CompositionLocalProvider(LocalLayoutDirection provides appLayoutDirection) {
                 LiquidGlassBackground {
                     Scaffold(
                         containerColor = Color.Transparent,
@@ -889,17 +892,17 @@ fun RamsesApp(viewModel: RamsesViewModel) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(horizontal = 18.dp, vertical = 6.dp)
+                                    .padding(horizontal = 8.dp, vertical = 2.dp)
                             ) {
                                 if (!hasMessages) {
                                     BoxWithConstraints(
                                         modifier = Modifier.fillMaxSize()
                                     ) {
-                                        val adaptiveStageHeight = (maxHeight * 0.82f).coerceIn(240.dp, 440.dp)
+                                        val adaptiveStageHeight = (maxHeight * 0.94f).coerceIn(260.dp, 540.dp)
                                         Box(
                                             modifier = Modifier
                                                 .fillMaxSize()
-                                                .padding(horizontal = 4.dp, vertical = 2.dp),
+                                                .padding(horizontal = 2.dp, vertical = 0.dp),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             AlphaGoGlbStageCard(
@@ -1057,7 +1060,7 @@ fun RamsesApp(viewModel: RamsesViewModel) {
                                             Box(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
-                                                    .height(172.dp)
+                                                    .height(206.dp)
                                                     .padding(bottom = 4.dp)
                                             ) {
                                                 InteractiveCharacter3DView(
@@ -1248,7 +1251,9 @@ fun RamsesApp(viewModel: RamsesViewModel) {
                 }
             }
                 }
+                }
             }
+                }
             }
 
             // Full-Screen Full-Duplex Gemini Live Voice Overlay - Above Drawer & Scaffold

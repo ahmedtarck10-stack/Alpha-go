@@ -350,7 +350,7 @@ private fun CharacterFilamentViewport(
         val resolved = if ("sample_boy_rigged.glb" in availableModels) {
             shared.getOrLoadAssetNode(
                 assetPath = "models/sample_boy_rigged.glb",
-                initialScale = 0.86f,
+                initialScale = 1.08f,
                 slotKey = sceneSlot
             )
         } else {
@@ -360,7 +360,7 @@ private fun CharacterFilamentViewport(
         if (resolved != null) {
             val base = characterNormalizedScaleCache.getOrPut(resolved) {
                 val rawHeight = runCatching { resolved.extents.y }.getOrDefault(1.80f).coerceAtLeast(0.5f)
-                (0.86f / rawHeight).coerceIn(0.25f, 1.2f)
+                (1.08f / rawHeight).coerceIn(0.35f, 1.35f)
             }
             val centerY = characterCenterYCache.getOrPut(resolved) {
                 runCatching { resolved.boundingBox.center[1] }.getOrDefault(0.90f)
@@ -372,7 +372,7 @@ private fun CharacterFilamentViewport(
             isStaticMorphAvatar = !hasRiggedClips
 
             val targetScale = base * zoomFactor
-            val centeredY = -(centerY * targetScale) - 0.02f
+            val centeredY = -(centerY * targetScale) - 0.01f
             runCatching {
                 resolved.rotation = Rotation(x = userRotationX, y = userRotationY % 360f, z = 0f)
                 resolved.position = Position(x = 0f, y = centeredY, z = 0f)
@@ -422,7 +422,7 @@ private fun CharacterFilamentViewport(
         val centerY = characterCenterYCache.getOrPut(node) {
             runCatching { node.boundingBox.center[1] }.getOrDefault(0.90f)
         }
-        val centeredY = -(centerY * targetScale) - 0.02f
+        val centeredY = -(centerY * targetScale) - 0.01f
         runCatching {
             node.rotation = Rotation(x = userRotationX, y = (baseRotationY + userRotationY) % 360f, z = 0f)
             node.position = Position(x = 0f, y = centeredY, z = 0f)
@@ -470,7 +470,7 @@ private fun CharacterFilamentViewport(
                 val centerY = characterCenterYCache.getOrPut(node) {
                     runCatching { node.boundingBox.center[1] }.getOrDefault(0.90f)
                 }
-                val centeredY = -(centerY * normalizedBaseScale * zoomFactor) - 0.02f
+                val centeredY = -(centerY * normalizedBaseScale * zoomFactor) - 0.01f
                 runCatching {
                     node.rotation = Rotation(
                         x = userRotationX,
@@ -495,9 +495,9 @@ private fun CharacterFilamentViewport(
         val safeH = maxHeight.value.coerceAtLeast(1f)
         val aspect = safeW / safeH
         val adaptiveZ = if (aspect > 0.85f) {
-            1.48f * (aspect / 0.85f).coerceIn(1.0f, 1.55f)
+            1.26f * (aspect / 0.85f).coerceIn(1.0f, 1.45f)
         } else {
-            1.48f
+            1.26f
         }
         val framedCameraPos = remember(adaptiveZ) {
             Position(x = 0f, y = 0.0f, z = adaptiveZ)

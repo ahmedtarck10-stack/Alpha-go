@@ -290,10 +290,12 @@ class GeminiLiveWebSocketClient(
                     savedAudioMode = am.mode
                     savedSpeakerphoneOn = am.isSpeakerphoneOn
                 }
-                am.mode = AudioManager.MODE_IN_COMMUNICATION
-                am.isSpeakerphoneOn = true
+                // Keep MODE_NORMAL so USAGE_MEDIA AudioTrack plays reliably over device & emulator speakers
+                if (am.mode != AudioManager.MODE_NORMAL) {
+                    am.mode = AudioManager.MODE_NORMAL
+                }
             } catch (t: Throwable) {
-                Log.w(TAG, "Could not configure AudioManager communication mode: ${t.message}")
+                Log.w(TAG, "Could not configure AudioManager mode: ${t.message}")
             }
         }
     }
@@ -899,7 +901,7 @@ Mandatory rules:
                 AudioTrack.Builder()
                     .setAudioAttributes(
                         AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
                             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                             .build()
                     )
@@ -925,12 +927,8 @@ Mandatory rules:
             }
 
             audioTrack = track
-            // Shift Puck's adult baritone cleanly into Hiro Hamada's ~225 Hz energetic teen boy range
             runCatching {
-                track.playbackParams = track.playbackParams.apply {
-                    pitch = 1.26f
-                    speed = 1.04f
-                }
+                track.setVolume(AudioTrack.getMaxVolume())
             }
             try {
                 track.play()
