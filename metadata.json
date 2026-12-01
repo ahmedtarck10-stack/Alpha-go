@@ -1,0 +1,6 @@
+{
+  "name": "Alpha Go",
+  "description": "Interactive AI Learning Android app with 3D character, Gemini Live voice & chat, and curriculum RAG library.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
