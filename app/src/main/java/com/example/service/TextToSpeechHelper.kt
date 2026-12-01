@@ -91,10 +91,10 @@ class TextToSpeechHelper(context: Context) {
                         )
                     } catch (_: Exception) {}
 
-                    selectPreferredCharacterVoice(isEnglish = false)
-                    // Energetic young explorer boy voice cadence
-                    tts?.setPitch(1.24f)
-                    tts?.setSpeechRate(1.05f)
+                    val preferredPitch = selectPreferredCharacterVoice(isEnglish = false)
+                    // Hiro Hamada ("هيرو حمادة") energetic 13yo Egyptian boy cadence (~225 Hz F0)
+                    tts?.setPitch(preferredPitch)
+                    tts?.setSpeechRate(1.08f)
                     isInitialized = true
 
                     tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
@@ -161,48 +161,64 @@ class TextToSpeechHelper(context: Context) {
         }
     }
 
-    private fun selectPreferredCharacterVoice(isEnglish: Boolean) {
-        val engine = tts ?: return
-        runCatching {
-            val allVoices = engine.voices ?: return
-            if (isEnglish) {
-                val enCandidate = allVoices
+    private fun isLikelyMaleVoice(voiceName: String): Boolean {
+        val lower = voiceName.lowercase(Locale.ROOT)
+        return lower.contains("male") && !lower.contains("female") ||
+            lower.contains("ard") ||
+            lower.contains("are") ||
+            lower.contains("iom") ||
+            lower.contains("iol") ||
+            lower.contains("tpd") ||
+            lower.contains("boy") ||
+            lower.contains("youth")
+    }
+
+    /**
+     * Selects a crisp youth/male voice aligned with Hiro Hamada's vocal timbre (~225 Hz median F0)
+     * and returns the exact pitch multiplier needed (raising adult male ~125 Hz base to ~225 Hz,
+     * or slightly grounding a female fallback voice).
+     */
+    private fun selectPreferredCharacterVoice(isEnglish: Boolean): Float {
+        val engine = tts ?: return 1.28f
+        return runCatching {
+            val allVoices = engine.voices ?: return 1.28f
+            val chosen = if (isEnglish) {
+                allVoices
                     .filter { it.locale.language.equals("en", ignoreCase = true) && !it.isNetworkConnectionRequired }
                     .sortedWith(
                         compareByDescending<android.speech.tts.Voice> {
-                            it.name.contains("sfg", ignoreCase = true) ||
-                                it.name.contains("tpf", ignoreCase = true) ||
-                                it.name.contains("child", ignoreCase = true) ||
-                                it.name.contains("youth", ignoreCase = true)
+                            it.name.contains("boy", ignoreCase = true) ||
+                                it.name.contains("youth", ignoreCase = true) ||
+                                it.name.contains("iom", ignoreCase = true) ||
+                                it.name.contains("iol", ignoreCase = true) ||
+                                it.name.contains("tpd", ignoreCase = true)
                         }.thenByDescending {
-                            !it.name.contains("male", ignoreCase = true) &&
-                                !it.name.contains("iom", ignoreCase = true)
+                            isLikelyMaleVoice(it.name)
                         }.thenByDescending { it.quality }
                     )
                     .firstOrNull()
-                if (enCandidate != null) {
-                    engine.voice = enCandidate
-                }
             } else {
                 val arVoices = allVoices.filter {
                     it.locale.language.equals("ar", ignoreCase = true)
                 }
-                val preferredAr = arVoices
+                arVoices
                     .sortedWith(
                         compareByDescending<android.speech.tts.Voice> {
-                            it.locale.country.equals("EG", ignoreCase = true)
+                            isLikelyMaleVoice(it.name)
                         }.thenByDescending {
-                            !it.name.contains("male", ignoreCase = true) &&
-                                !it.name.contains("ard", ignoreCase = true)
+                            it.locale.country.equals("EG", ignoreCase = true)
                         }.thenBy { it.isNetworkConnectionRequired }
                             .thenByDescending { it.quality }
                     )
                     .firstOrNull()
-                if (preferredAr != null) {
-                    engine.voice = preferredAr
-                }
             }
-        }
+            if (chosen != null) {
+                engine.voice = chosen
+                if (isLikelyMaleVoice(chosen.name)) 1.32f else 0.96f
+            } else {
+                1.28f
+            }
+        }.getOrDefault(1.28f)
     }
 
     private fun updateSpokenProgress(text: String, start: Int, end: Int) {
@@ -272,17 +288,17 @@ class TextToSpeechHelper(context: Context) {
         try {
             if (isEnglish) {
                 tts?.language = Locale.ENGLISH
-                selectPreferredCharacterVoice(isEnglish = true)
-                tts?.setPitch(1.24f)
-                tts?.setSpeechRate(1.05f)
+                val pitch = selectPreferredCharacterVoice(isEnglish = true)
+                tts?.setPitch(pitch)
+                tts?.setSpeechRate(1.08f)
             } else {
                 val arResult = tts?.setLanguage(Locale.forLanguageTag("ar-EG"))
                 if (arResult == TextToSpeech.LANG_MISSING_DATA || arResult == TextToSpeech.LANG_NOT_SUPPORTED) {
                     tts?.language = Locale.forLanguageTag("ar")
                 }
-                selectPreferredCharacterVoice(isEnglish = false)
-                tts?.setPitch(1.24f)
-                tts?.setSpeechRate(1.05f)
+                val pitch = selectPreferredCharacterVoice(isEnglish = false)
+                tts?.setPitch(pitch)
+                tts?.setSpeechRate(1.08f)
             }
         } catch (e: Exception) {
             Log.w("TTS", "Error setting language", e)

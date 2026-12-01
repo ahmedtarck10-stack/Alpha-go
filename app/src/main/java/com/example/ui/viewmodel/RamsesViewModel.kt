@@ -47,6 +47,7 @@ import com.example.firebase.FirebaseAuthManager
 import com.example.security.SecureKeyStoreHelper
 import com.example.service.BundledCurriculumRagProvider
 import com.example.service.GeminiLiveWebSocketClient
+import com.example.service.HiroVoiceAudioHelper
 import com.example.service.PdfToCloudRagConverter
 import com.example.service.Prep2GameContentProvider
 import com.example.service.RamsesFileSearchOrchestrator
@@ -132,6 +133,7 @@ class RamsesViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     val ttsHelper = TextToSpeechHelper(application)
+    val hiroVoiceHelper = HiroVoiceAudioHelper(application)
     val speechHelper = SpeechRecognizerHelper(application)
     val geminiLiveClient = GeminiLiveWebSocketClient(application.applicationContext)
 
@@ -311,16 +313,38 @@ class RamsesViewModel(application: Application) : AndroidViewModel(application) 
 
     val isSpeaking: StateFlow<Boolean> = combine(
         ttsHelper.isSpeaking,
+        hiroVoiceHelper.isPlaying,
         _voiceCallState,
         _isGeminiLiveActive
-    ) { ttsSpeaking, callState, liveActive ->
-        ttsSpeaking || (liveActive && callState == VoiceCallState.SPEAKING)
+    ) { ttsSpeaking, hiroClipPlaying, callState, liveActive ->
+        ttsSpeaking || hiroClipPlaying || (liveActive && callState == VoiceCallState.SPEAKING)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
-    val spokenText: StateFlow<String> = ttsHelper.currentSpokenText
+    val spokenText: StateFlow<String> = combine(
+        ttsHelper.isSpeaking,
+        ttsHelper.currentSpokenText,
+        hiroVoiceHelper.currentPhrase
+    ) { ttsSpeaking, ttsText, hiroText ->
+        if (ttsSpeaking || ttsText.isNotBlank()) ttsText else hiroText
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
+
     val spokenRange: StateFlow<IntRange> = ttsHelper.spokenRange
-    val currentSpokenWord: StateFlow<String> = ttsHelper.currentWord
-    val currentSpokenPhrase: StateFlow<String> = ttsHelper.currentPhrase
+
+    val currentSpokenWord: StateFlow<String> = combine(
+        ttsHelper.isSpeaking,
+        ttsHelper.currentWord,
+        hiroVoiceHelper.currentWord
+    ) { ttsSpeaking, ttsWord, hiroWord ->
+        if (ttsSpeaking || ttsWord.isNotBlank()) ttsWord else hiroWord
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
+
+    val currentSpokenPhrase: StateFlow<String> = combine(
+        ttsHelper.isSpeaking,
+        ttsHelper.currentPhrase,
+        hiroVoiceHelper.currentPhrase
+    ) { ttsSpeaking, ttsPhrase, hiroPhrase ->
+        if (ttsSpeaking || ttsPhrase.isNotBlank()) ttsPhrase else hiroPhrase
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
 
     // Decoupled in-memory live streaming message for 60/120 FPS buttery smooth rendering
     private val _streamingMessage = MutableStateFlow<ChatMessage?>(null)
@@ -1064,6 +1088,7 @@ class RamsesViewModel(application: Application) : AndroidViewModel(application) 
 
     fun selectGem(gemId: String) {
         runCatching { ttsHelper.stop() }
+        runCatching { hiroVoiceHelper.stop() }
         stopVoiceTyping()
         _selectedGem.value = gemId
         prefs.edit().putString("selected_gem", gemId).apply()
@@ -1124,6 +1149,7 @@ class RamsesViewModel(application: Application) : AndroidViewModel(application) 
         }
 
         currentMessageJob?.cancel()
+        runCatching { hiroVoiceHelper.stop() }
 
         val sessionId = _currentSessionId.value
         val userText = trimmed.ifEmpty {
@@ -1483,6 +1509,7 @@ class RamsesViewModel(application: Application) : AndroidViewModel(application) 
         if (!_isVoiceTyping.value) {
             _isVoiceTyping.value = true
             ttsHelper.stop()
+            hiroVoiceHelper.stop()
             val langTag = if (_appLanguage.value == AppLanguage.ENGLISH) "en-US" else "ar-EG"
             speechHelper.startListening(langTag)
         }
@@ -1501,6 +1528,7 @@ class RamsesViewModel(application: Application) : AndroidViewModel(application) 
         _currentVoiceTranscript.value = ""
         _liveModelSpeechTranscript.value = ""
         runCatching { ttsHelper.stop() }
+        runCatching { hiroVoiceHelper.stop() }
         runCatching { speechHelper.stopListening() }
 
         try {
@@ -1582,6 +1610,7 @@ class RamsesViewModel(application: Application) : AndroidViewModel(application) 
         _liveModelSpeechTranscript.value = ""
         geminiLiveClient.stopSession()
         ttsHelper.stop()
+        hiroVoiceHelper.stop()
         speechHelper.stopListening()
     }
 
@@ -1657,14 +1686,28 @@ class RamsesViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun playHiroWelcomeClip() {
+        if (ttsHelper.isSpeaking.value || _isGeminiLiveActive.value || _isLoading.value) return
+        speechHelper.stopListening()
+        hiroVoiceHelper.playGreeting()
+    }
+
+    fun playHiroTapClip() {
+        if (ttsHelper.isSpeaking.value || _isGeminiLiveActive.value || _isLoading.value) return
+        speechHelper.stopListening()
+        hiroVoiceHelper.playNextTapReaction()
+    }
+
     fun speakMessage(text: String) {
         speechHelper.stopListening()
+        hiroVoiceHelper.stop()
         val langTag = resolveSpeechLanguageTag(text)
         ttsHelper.speak(text, languageCode = langTag)
     }
 
     fun stopSpeaking() {
         ttsHelper.stop()
+        hiroVoiceHelper.stop()
         if (_isGeminiLiveActive.value) {
             if (!_usingFallbackLocalVoice.value) {
                 geminiLiveClient.interruptModelSpeech()
@@ -2373,6 +2416,7 @@ class RamsesViewModel(application: Application) : AndroidViewModel(application) 
         prep2LeaderboardJob?.cancel()
         geminiLiveClient.stopSession()
         ttsHelper.shutdown()
+        hiroVoiceHelper.release()
         speechHelper.stopListening()
     }
 }

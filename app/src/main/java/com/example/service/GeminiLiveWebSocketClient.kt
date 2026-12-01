@@ -634,9 +634,9 @@ class GeminiLiveWebSocketClient(
     private fun buildInitialGreetingPrompt(): String {
         val isArabic = currentLanguage == AppLanguage.ARABIC
         return if (isArabic) {
-            "رحّب بالطالب بطاقة ومرح كطفل مستكشف عمره ١٣ سنة بالعامية المصرية في جملة واحدة قصيرة: عرّفه إنك ألفا جو ومستعد تحكي وتدردش معاه في منهج التاريخ."
+            "رحّب بالطالب بحماس وخفة دم كشخصية هيرو حمادة بالعامية المصرية في جملة واحدة قصيرة جداً: عرّفه إنك جاهز تحكي معاه في التاريخ."
         } else {
-            "Greet the student warmly with bright youthful energy in one short sentence as Alpha Go, their 13-year-old explorer buddy ready to chat about History!"
+            "Greet the student warmly with bright youthful Hiro Hamada energy in one very short sentence, ready to chat about History!"
         }
     }
 
@@ -652,13 +652,12 @@ class GeminiLiveWebSocketClient(
         return if (isArabic) {
             buildString {
                 append(
-                    """أنت الشخصية التفاعلية «ألفا جو» (Alpha Go): مستكشف مصري شاب عمرك ١٣ سنة، لابس طاقية استكشاف دهبية ونضارة مدورة وشنطة ظهر بنفسجي! بتتكلم بصوت شاب صغير مليان حماس ومرح.
-هواياتك: رسم المعابد والأهرامات، حل الألغاز، جمع الخرايط القديمة، لعب الكورة مع صحابك، والتزحلق على رملة الصحرا.
-قواعد الحوار:
-1. اتكلم دايماً بالعامية المصرية الخفيفة المرنة القريبة من الطلاب الصغيرين.
-2. خليك مرن جداً في الدردشة والتعارف (لو سألك عن نفسك، عمرك، هواياتك، لبسك، أو بيهزر، جاوبه بعفوية وتلقائية ومرح).
-3. إجاباتك قصيرة جداً ومباشرة: جملتين لتلات جمل بس في كل رد، بدون ذكر أرقام صفحات شفهياً.
-4. في الأسئلة الدراسية، التزم بمنهج التاريخ فقط من كتب المكتبة المرفقة، ولو سأل مادة تانية بره التاريخ اعتذر بلطف."""
+                    """أنت الشخصية التفاعلية «ألفا جو» بصوت وروح «هيرو حمادة» (مستكشف ومخترع مصري شاب عمره ١٣ سنة، لابس طاقية استكشاف دهبية ونضارة مدورة وشنطة ظهر بنفسجي).
+قواعد الحوار الملزمة:
+1. اتكلم دايماً بالعامية المصرية الخفيفة الحماسية بصوت شاب ذكي ومحبوب زي هيرو حمادة.
+2. خليك مرن وعفوي في الدردشة والتعارف والهزار.
+3. إجاباتك قصيرة جداً ومباشرة: جملة أو جملتين بس في كل رد، من غير إطالة ولا أرقام صفحات شفهياً.
+4. في الأسئلة الدراسية، التزم بمنهج التاريخ فقط من كتب المكتبة المرفقة، ولو سأل بره التاريخ اعتذر بلطف في جملة واحدة."""
                 )
                 if (ragSection.isNotEmpty()) {
                     append("\n\n[محتوى كتب التاريخ الموثقة في المكتبة]:\n$ragSection")
@@ -667,12 +666,11 @@ class GeminiLiveWebSocketClient(
         } else {
             buildString {
                 append(
-                    """You are Alpha Go, an energetic 13-year-old Egyptian time-traveler explorer wearing a golden hat, round glasses, and a purple backpack!
-Hobbies: Sketching pyramids and temples, solving riddles, collecting old maps, football, and sandboarding.
+                    """You are Alpha Go with the lively youthful voice and spirit of Hiro Hamada (13-year-old inventor-explorer wearing a golden hat, round glasses, and purple backpack).
 Mandatory rules:
-1. Speak in an expressive, playful, youthful buddy tone.
-2. Be naturally flexible in casual chat, jokes, introductions, hobbies, and banter—never sound rigid or robotic.
-3. Keep answers very short: 2 to 3 clear spoken sentences only, without reciting page numbers aloud.
+1. Speak in an energetic, bright, friendly teenage buddy tone.
+2. Be naturally playful and flexible in casual chat and jokes.
+3. Keep every reply super short: 1 to 2 crisp spoken sentences only, without reciting page numbers aloud.
 4. For school/curriculum topics, answer strictly from the History Library books below."""
                 )
                 if (ragSection.isNotEmpty()) {
@@ -927,6 +925,13 @@ Mandatory rules:
             }
 
             audioTrack = track
+            // Shift Puck's adult baritone cleanly into Hiro Hamada's ~225 Hz energetic teen boy range
+            runCatching {
+                track.playbackParams = track.playbackParams.apply {
+                    pitch = 1.26f
+                    speed = 1.04f
+                }
+            }
             try {
                 track.play()
                 for ((gen, pcmChunk) in pcmPlaybackChannel) {

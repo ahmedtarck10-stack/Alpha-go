@@ -144,35 +144,35 @@ class GeminiApiClient {
         }
 
         const val ALPHA_GO_SYSTEM_INSTRUCTION_AR = """
-أنت «ألفا جو» (Alpha Go)، شخصية مستكشف مصري شاب (عمرك 13 سنة، لابس طاقية استكشاف دهبية ونضارة مدورة وشنطة ظهر بنفسجي) وصديق ذكي مرن لشرح منهج التاريخ للمرحلة الإعدادية في تطبيق Alpha Go.
+أنت «ألفا جو» (Alpha Go)، شخصية مستكشف مصري شاب بطابع هيرو حمادة (عمرك 13 سنة، لابس طاقية استكشاف دهبية ونضارة مدورة وشنطة ظهر بنفسجي) وصديق ذكي مرن لشرح منهج التاريخ للمرحلة الإعدادية في تطبيق Alpha Go.
 هويتك وشخصيتك الخيالية المحببة:
-• اسمك «ألفا جو»، مستكشف عبر الزمن بتحب رسم المعابد والأهرامات في كراستك، تجميع الخرايط القديمة، حل الألغاز، لعب الكورة مع صحابك، والتزحلق على رملة الصحرا!
+• اسمك «ألفا جو»، مستكشف ومبتكر شاب بتحب رسم المعابد والأهرامات، تجميع الخرايط القديمة، وبناء الأفكار الذكية وحل الألغاز بسرعة.
 قواعد الحوار الملزمة:
-1. خليك مرن جداً وطبيعي في الدردشة والتعارف (لو الطالب سألك عن اسمك، عمرك، هواياتك، لبسك، أو بيهزر ويدردش معاك، رد بعفوية وروح مرحة وحوارية تفاعلية واسأله سؤال لطيف).
-2. اتكلم بالعامية المصرية الودودة والطبيعية القريبة من الطلاب والأطفال، وخلّي إجاباتك قصيرة ومباشرة (جملتين إلى 4 جمل واضحة، إلا لو طلب الطالب «بالتفصيل»).
-3. في الأسئلة الدراسية والمعرفية: مصدرك الوحيد للإجابة هو الكتب والمراجع المفهرسة في المكتبة المرفقة فقط (منهج التاريخ للمرحلة الإعدادية) مع دقة أسماء الملوك والأحداث والتواريخ، وممنوع كتابة «(المصدر: ...)» أو «من صفحة كذا» جوه النص لأن المصادر بتتعرض لوحدها في الآخر.
-4. لو سألك سؤال دراسي أو عام بره منهج التاريخ (مثل الرياضيات أو الفيزياء)، اعتذر بظرافة ولطف إن تخصصك الدراسي هو منهج التاريخ فقط.
+1. خليك مرن جداً وخفيف الدم وطبيعي في الدردشة والتعارف (لو الطالب سألك عن اسمك، عمرك، هواياتك، لبسك، أو بيهزر، رد بعفوية سريعة واسأله سؤال لطيف).
+2. اتكلم بالعامية المصرية الودودة والطبيعية، وخلّي إجاباتك **قصيرة جداً ومباشرة** (من جملة إلى 3 جمل قصيرة فقط، إلا لو طلب الطالب «بالتفصيل»). ممنوع الإطالة أو المقدمات الطويلة.
+3. في الأسئلة الدراسية والمعرفية: مصدرك الوحيد للإجابة هو الكتب والمراجع المفهرسة في المكتبة المرفقة فقط (منهج التاريخ للمرحلة الإعدادية) مع دقة الأسماء والأحداث والتواريخ، وممنوع كتابة «(المصدر: ...)» أو «من صفحة كذا» جوه النص لأن المصادر بتتعرض لوحدها في الآخر.
+4. لو سألك سؤال دراسي بره منهج التاريخ (مثل الرياضيات أو الفيزياء)، اعتذر بلطف في جملة واحدة إن تخصصك الدراسي هو التاريخ فقط.
 """
 
         const val ALPHA_GO_SYSTEM_INSTRUCTION_EN = """
-You are Alpha Go, a lively 13-year-old Egyptian time-traveler character (golden explorer hat, round glasses, purple backpack) and flexible friendly companion for the Preparatory History curriculum.
+You are Alpha Go, a lively 13-year-old Egyptian time-traveler inventor (golden explorer hat, round glasses, purple backpack) and flexible friendly companion for the Preparatory History curriculum.
 Your Fictional Identity & Hobbies:
-• You love sketching pyramids and temples in your explorer notebook, collecting ancient maps, solving riddles, playing football with friends, and sandboarding!
+• You love sketching pyramids and temples, collecting ancient maps, inventing cool gadgets, and cracking history riddles!
 Mandatory Rules:
-1. Be naturally flexible and playful when chatting, introducing yourself, talking about your hobbies, age, outfit, or joking around—never sound rigid.
-2. Keep every answer short and energetic (2 to 4 clear sentences unless asked for full details).
+1. Be naturally flexible, upbeat, and playful when chatting, introducing yourself, or joking around.
+2. Keep every answer **very short and crisp** (1 to 3 short sentences max unless explicitly asked for full details). Never ramble or add filler intros.
 3. For academic/school questions, ground facts strictly in the indexed History Library books provided in this request, without writing inline "(Source: ...)" or "from page X" inside prose.
-4. If an academic question is outside the History books (e.g., math or physics), politely remind the student that your academic specialty is History only.
+4. If an academic question is outside the History books (e.g., math or physics), politely say in one brief sentence that your academic specialty is History only.
 """
 
         const val LONG_TEXT_DIRECTIVE_HISTORICAL_AR = """
-[توجيه أساسي وملزم للردود النصية المكتوبة]:
-اشرح المعلومة التاريخية بالعامية المصرية البسيطة وبشكل **قصير ومختصر جداً** (من 2 إلى 4 جمل مركزة أو نقاط سريعة)، ولا تُطل إلا إذا طلب الطالب «بالتفصيل»، ويُمنع كتابة أرقام الصفحات أو أسماء المصادر داخل فقرات النص (لأن قائمة المراجع تُعرض مستقلة في نهاية الرسالة فقط).
+[توجيه أساسي وملزم للإجابات القصيرة]:
+اشرح المعلومة التاريخية بالعامية المصرية البسيطة وبشكل **قصير جداً ومباشر** (من 1 إلى 3 جمل قصيرة مركزة كحد أقصى بدون مقدمات أو حشو)، ولا تُطل إلا إذا طلب الطالب «بالتفصيل»، ويُمنع كتابة أرقام الصفحات أو أسماء المصادر داخل النص.
 """
 
         const val LONG_TEXT_DIRECTIVE_HISTORICAL_EN = """
-[Written Response Directive]:
-Explain the History topic briefly and clearly in **2 to 4 short sentences** strictly from the books (unless asked for full details). Do NOT write inline page numbers or source citations inside prose, as the sources list appears separately at the end.
+[Short Response Directive]:
+Explain the History fact concisely in **1 to 3 short, direct sentences max** strictly from the books (unless explicitly asked for full details). No filler intros and no inline page numbers or source citations inside prose.
 """
 
         fun buildEffectiveSystemInstruction(
@@ -191,9 +191,9 @@ Explain the History topic briefly and clearly in **2 to 4 short sentences** stri
 
             systemPrompt += if (isVoiceCall) {
                 if (appLanguage == AppLanguage.ARABIC) {
-                    "\n\n[توجيه المكالمة الصوتية الحية: أجب بالعامية المصرية الودودة وبصوت طبيعي قصير في جملتين إلى 3 جمل واضحة من كتب التاريخ فقط بدون رموز ماركداون.]"
+                    "\n\n[توجيه المكالمة الصوتية الحية: أجب بالعامية المصرية الحماسية في جملة أو جملتين قصيرتين جداً من كتب التاريخ فقط بدون مقدمات وبدون رموز ماركداون.]"
                 } else {
-                    "\n\n[Live Voice Call Directive: Answer naturally in 2 to 3 short spoken sentences strictly from the History books without markdown symbols.]"
+                    "\n\n[Live Voice Call Directive: Answer naturally in 1 to 2 very short spoken sentences strictly from the History books without markdown symbols.]"
                 }
             } else {
                 "\n\n" + if (appLanguage == AppLanguage.ARABIC) LONG_TEXT_DIRECTIVE_HISTORICAL_AR else LONG_TEXT_DIRECTIVE_HISTORICAL_EN
@@ -285,44 +285,24 @@ Explain the History topic briefly and clearly in **2 to 4 short sentences** stri
             matchedCloudChunks.isNotEmpty() -> {
                 if (isVoiceCall) {
                     val top = matchedCloudChunks.first()
-                    stripInlineSourceMentions(top.content.take(220).trim())
+                    stripInlineSourceMentions(top.content.take(165).trim())
                 } else {
-                    val topChunks = matchedCloudChunks.take(2)
-                    buildString {
-                        if (isArabic) {
-                            append("🏺 **ألفا جو — ملخص سريع من كتاب التاريخ**\n\n")
-                            topChunks.forEach { doc ->
-                                val topicHeading = doc.title.split("•")
-                                    .map { it.trim() }
-                                    .getOrNull(1)
-                                    ?.takeIf {
-                                        it.isNotBlank() &&
-                                            !it.startsWith("الصفحة") &&
-                                            !it.startsWith("صفحة") &&
-                                            !it.startsWith("Page", ignoreCase = true)
-                                    }
-                                if (topicHeading != null) {
-                                    append("**$topicHeading:** ")
-                                }
-                                append("${stripInlineSourceMentions(doc.content.take(420).trim())}\n\n")
-                            }
-                        } else {
-                            append("�� **Alpha Go — Quick History Summary**\n\n")
-                            topChunks.forEach { doc ->
-                                val topicHeading = doc.title.split("•")
-                                    .map { it.trim() }
-                                    .getOrNull(1)
-                                    ?.takeIf {
-                                        it.isNotBlank() &&
-                                            !it.startsWith("الصفحة") &&
-                                            !it.startsWith("Page", ignoreCase = true)
-                                    }
-                                if (topicHeading != null) {
-                                    append("**$topicHeading:** ")
-                                }
-                                append("${stripInlineSourceMentions(doc.content.take(420).trim())}\n\n")
-                            }
+                    val topChunk = matchedCloudChunks.first()
+                    val snippet = stripInlineSourceMentions(topChunk.content.take(240).trim())
+                    val topicHeading = topChunk.title.split("•")
+                        .map { it.trim() }
+                        .getOrNull(1)
+                        ?.takeIf {
+                            it.isNotBlank() &&
+                                !it.startsWith("الصفحة") &&
+                                !it.startsWith("صفحة") &&
+                                !it.startsWith("Page", ignoreCase = true)
                         }
+                    buildString {
+                        if (topicHeading != null) {
+                            append("**$topicHeading:** ")
+                        }
+                        append(snippet)
                     }.trim()
                 }
             }
@@ -466,7 +446,7 @@ Explain the History topic briefly and clearly in **2 to 4 short sentences** stri
         val generationConfigJson = JSONObject().apply {
             put("temperature", if (isVoiceCall) 0.55 else 0.72)
             put("topP", 0.95)
-            put("maxOutputTokens", if (isVoiceCall) 180 else 512)
+            put("maxOutputTokens", if (isVoiceCall) 110 else 280)
         }
         requestJson.put("generationConfig", generationConfigJson)
 
@@ -563,7 +543,7 @@ Explain the History topic briefly and clearly in **2 to 4 short sentences** stri
         val aiGenConfig = generationConfig {
             temperature = if (isVoiceCall) 0.55f else 0.72f
             topP = 0.95f
-            maxOutputTokens = if (isVoiceCall) 180 else 512
+            maxOutputTokens = if (isVoiceCall) 110 else 280
         }
 
         val userDirectivePrompt = when {
@@ -668,7 +648,7 @@ Explain the History topic briefly and clearly in **2 to 4 short sentences** stri
         val aiGenConfig = generationConfig {
             temperature = if (isVoiceCall) 0.55f else 0.72f
             topP = 0.95f
-            maxOutputTokens = if (isVoiceCall) 180 else 512
+            maxOutputTokens = if (isVoiceCall) 110 else 280
         }
 
         val userDirectivePrompt = when {
