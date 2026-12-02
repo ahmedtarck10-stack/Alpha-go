@@ -105,7 +105,7 @@ jobs:
       - name: Run Android unit & Robolectric tests
         run: |
           if [ -f app/src/main/assets/models/sample_boy_rigged.glb ]; then
-            gradle testDebugUnitTest --stacktrace
+            gradle testDebugUnitTest --no-daemon --max-workers=2 --stacktrace
           else
             gradle testDebugUnitTest \
               --tests "com.example.ExampleUnitTest" \
@@ -114,7 +114,7 @@ jobs:
               --tests "com.example.GeminiPromptViewModelTest" \
               --tests "com.example.MainActivityCrashRegressionTest" \
               --tests "com.example.ExampleRobolectricTest" \
-              --stacktrace
+              --no-daemon --max-workers=2 --stacktrace
           fi
 
       - name: Upload unit test reports
@@ -127,7 +127,7 @@ jobs:
           retention-days: 14
 
       - name: Build standalone Debug APK
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleDebug --no-daemon --max-workers=2 --stacktrace
 
       - name: Stage standalone APK outputs
         run: |
@@ -158,7 +158,7 @@ jobs:
           KEYSTORE_PATH: ${{ runner.temp }}/release-upload-key.jks
         run: |
           printf '%s' "$RELEASE_KEYSTORE_B64" | base64 -d > "$KEYSTORE_PATH"
-          gradle assembleRelease bundleRelease --stacktrace
+          gradle assembleRelease bundleRelease --no-daemon --max-workers=2 --stacktrace
           RELEASE_APK=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
           RELEASE_AAB=$(find app/build/outputs/bundle/release -name "*.aab" | head -n 1)
           [ -n "$RELEASE_APK" ] && cp "$RELEASE_APK" dist-apk/Alpha-Go-release.apk

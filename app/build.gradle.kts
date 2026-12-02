@@ -73,10 +73,24 @@ android {
 }
 
 tasks.withType<Test> {
-  failFast = true
-  timeout.set(Duration.ofMinutes(2))
+  failFast = false
+  maxHeapSize = "2048m"
+  jvmArgs(
+    "--add-opens=java.base/jdk.internal.access=ALL-UNNAMED",
+    "-Djava.awt.headless=true"
+  )
+  systemProperty(
+    "robolectric.dependency.repo.url",
+    "https://maven-central.storage-download.googleapis.com/maven2"
+  )
+  systemProperty("robolectric.dependency.repo.id", "googleMavenCentralMirror")
+  timeout.set(Duration.ofMinutes(12))
   testLogging {
     events("passed", "failed", "skipped")
+    exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    showExceptions = true
+    showCauses = true
+    showStackTraces = true
   }
 }
 

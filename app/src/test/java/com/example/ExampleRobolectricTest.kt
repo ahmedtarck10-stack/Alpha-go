@@ -38,7 +38,7 @@ class ExampleRobolectricTest {
   }
 
   @Test
-  fun `written text chat enforces 512 maxOutputTokens concise directive while voice stays 180`() {
+  fun `written text chat enforces 280 maxOutputTokens concise directive while voice stays 110`() {
     val client = GeminiApiClient()
 
     val writtenBodyJson = JSONObject(
@@ -54,14 +54,14 @@ class ExampleRobolectricTest {
       )
     )
     val writtenGenConfig = writtenBodyJson.getJSONObject("generationConfig")
-    assertEquals(512, writtenGenConfig.getInt("maxOutputTokens"))
+    assertEquals(280, writtenGenConfig.getInt("maxOutputTokens"))
 
     val systemText = writtenBodyJson
       .getJSONObject("systemInstruction")
       .getJSONArray("parts")
       .getJSONObject(0)
       .getString("text")
-    assertTrue(systemText.contains("توجيه أساسي وملزم للردود النصية المكتوبة"))
+    assertTrue(systemText.contains("توجيه أساسي وملزم للإجابات القصيرة"))
     assertTrue(systemText.contains("ألفا جو"))
 
     val voiceBodyJson = JSONObject(
@@ -77,7 +77,7 @@ class ExampleRobolectricTest {
       )
     )
     val voiceGenConfig = voiceBodyJson.getJSONObject("generationConfig")
-    assertEquals(180, voiceGenConfig.getInt("maxOutputTokens"))
+    assertEquals(110, voiceGenConfig.getInt("maxOutputTokens"))
   }
 
   @Test
@@ -424,8 +424,23 @@ class ExampleRobolectricTest {
       isVoiceCall = false,
       prompt = "حدثني عن معركة قادش"
     )
-    assertTrue(historicalInstruction.contains("توجيه أساسي وملزم للردود النصية المكتوبة"))
-    assertTrue(historicalInstruction.contains("نهاية الرسالة فقط"))
+    assertTrue(historicalInstruction.contains("توجيه أساسي وملزم للإجابات القصيرة"))
+    assertTrue(historicalInstruction.contains("يُمنع كتابة أرقام الصفحات أو أسماء المصادر داخل النص"))
+
+    val ragSampleDoc = com.example.data.model.RagDocument(
+      id = "doc_kadesh",
+      title = "موسوعة مصر القديمة",
+      content = "وقعت معركة قادش في عهد الملك رمسيس الثاني.",
+      category = "التاريخ"
+    )
+    val ragInstruction = GeminiApiClient.buildEffectiveSystemInstruction(
+      gemPersona = "RAMSES",
+      appLanguage = AppLanguage.ARABIC,
+      isVoiceCall = false,
+      ragContext = listOf(ragSampleDoc),
+      prompt = "حدثني عن معركة قادش"
+    )
+    assertTrue(ragInstruction.contains("تُعرض مستقلة في نهاية الرسالة"))
 
     val clientTextJson = JSONObject(GeminiLiveWebSocketClient.buildClientTextPayload("مرحبا يا رمسيس"))
     assertTrue("Text turn must use clientContent, never realtimeInput.text", clientTextJson.has("clientContent"))

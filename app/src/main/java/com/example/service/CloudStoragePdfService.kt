@@ -234,7 +234,7 @@ class CloudStoragePdfService(
             }
         }
 
-        if (!com.example.firebase.ensureFirebaseInitialized(context)) {
+        if (storageGateway is FirebaseCloudStorageGateway && !com.example.firebase.ensureFirebaseInitialized(context)) {
             throw IllegalStateException("خدمة Firebase Storage غير مهيّأة (ملف google-services.json مفقود).")
         }
         val bucket = config.normalizedBucketName()
