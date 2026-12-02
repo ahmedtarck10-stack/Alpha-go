@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d071b">
+<title>Ask Ramses — Royal Liquid Glass Web Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   1. DESIGN TOKENS — ROYAL COSMIC PURPLE & METALLIC GOLD
+   ========================================================= */
+:root {
+  --bg-outer: #0d071b;
+  --bg-cosmic: linear-gradient(180deg, #2f1742 0%, #211033 52%, #150924 100%);
+  --glass-surface: linear-gradient(135deg, rgba(102, 54, 114, 0.44) 0%, rgba(42, 20, 62, 0.68) 100%);
+  --glass-drawer: linear-gradient(180deg, #331845 0%, #241036 52%, #170a26 100%);
+  --glass-pill: linear-gradient(145deg, rgba(108, 58, 120, 0.52) 0%, rgba(45, 22, 66, 0.78) 100%);
+
+  --gold-primary: #ffd18a;
+  --gold-light: #fff8e7;
+  --gold-soft: #ffe3b0;
+  --gold-deep: #e6b05c;
+  --gold-border: rgba(255, 209, 138, 0.72);
+  --gold-border-strong: rgba(255, 209, 138, 0.94);
+
+  --text-primary: #fff6e5;
+  --text-muted: rgba(255, 227, 176, 0.76);
+  --font-ui: 'Inter', 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --rail-width: 56px;
+  --radius-shell: clamp(18px, 1.5vw, 26px);
+  --radius-panel: clamp(16px, 1.3vw, 22px);
+  --glass-blur: 24px;
+}
+
+/* =========================================================
+   2. RESET & FULL-VIEWPORT 1440px DESKTOP STAGE
+   ========================================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-outer);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+.viewport-frame {
+  width: 100%;
+  height: 100dvh;
+  padding: clamp(6px, 0.75vw, 12px);
+  background: radial-gradient(circle at 50% 0%, #281340 0%, #0d071b 80%);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.app-stage {
+  width: 100%;
+  max-width: 1680px;
+  height: 100%;
+  position: relative;
+  border-radius: var(--radius-shell);
+  border: 2px solid var(--gold-border);
+  background: var(--bg-cosmic);
+  box-shadow:
+    0 25px 60px rgba(0, 0, 0, 0.85),
+    0 0 28px rgba(255, 209, 138, 0.22),
+    inset 0 1px 0 rgba(255, 248, 231, 0.28);
+  display: grid;
+  grid-template-rows: clamp(54px, 5.8vh, 64px) minmax(0, 1fr);
+  gap: clamp(8px, 0.85vw, 12px);
+  padding: clamp(8px, 0.9vw, 12px) clamp(26px, 2.4vw, 34px);
+  overflow: hidden;
+}
+
+/* Starry Gold Background Canvas */
+#mainBgCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Vertical Egyptian Hieroglyphic Side Pillars */
+.hiero-pillar {
+  position: absolute;
+  top: 72px;
+  bottom: 84px;
+  width: 22px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, transparent, rgba(255, 209, 138, 0.06) 20%, rgba(255, 209, 138, 0.09) 80%, transparent);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  font-family: "Segoe UI Historic", "Noto Sans Egyptian Hieroglyphs", serif;
+  font-size: 10.5px;
+  line-height: 1.05;
+  color: rgba(255, 209, 138, 0.45);
+  text-shadow: 0 0 8px rgba(255, 209, 138, 0.35);
+  user-select: none;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.hiero-pillar.left {
+  left: 5px;
+  border-right: 1px solid rgba(255, 209, 138, 0.25);
+}
+
+.hiero-pillar.right {
+  right: 5px;
+  border-left: 1px solid rgba(255, 209, 138, 0.25);
+}
+
+/* =========================================================
+   3. LIQUID GLASS & METALLIC GOLD REFLECTIONS
+   ========================================================= */
+.liquid-glass {
+  background: var(--glass-surface);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  border: 1.5px solid var(--gold-border);
+  box-shadow:
+    0 12px 36px rgba(20, 8, 34, 0.58),
+    0 0 18px rgba(255, 209, 138, 0.16),
+    inset 0 2px 3px rgba(255, 246, 224, 0.48),
+    inset 1.5px 0 2px rgba(255, 234, 195, 0.28),
+    inset 0 -1.5px 3px rgba(255, 209, 138, 0.32);
+  position: relative;
+}
+
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(255, 250, 235, 0.92), transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.gold-text-reflection {
+  background: linear-gradient(115deg, #ffd18a 0%, #ffd18a 38%, #fff8e7 50%, #ffd18a 62%, #e6b05c 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 4px rgba(255, 209, 138, 0.28));
+}
+
+/* =========================================================
+   4. TOP BAR (CLEAN 'ASK RAMSES' TITLE + CIRCULAR CONTROLS)
+   ========================================================= */
+.topbar {
+  position: relative;
+  z-index: 20;
+  border-radius: 20px;
+  padding: 0 clamp(14px, 1.4vw, 22px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(75, 56, 34, 0.74) 0%, rgba(43, 29, 36, 0.84) 100%);
+  border: 1.5px solid var(--gold-border);
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.45),
+    inset 0 1.5px 10px rgba(255, 232, 185, 0.28);
+}
+
+.brand-title {
+  font-size: clamp(20px, 1.6vw, 24px);
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  white-space: nowrap;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.gold-circle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(36, 22, 56, 0.85);
+  border: 1.5px solid var(--gold-border);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.45),
+    inset 0 1.5px 1.5px rgba(255, 245, 220, 0.4);
+  color: var(--gold-primary);
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gold-circle-btn:hover {
+  transform: scale(1.06);
+  border-color: var(--gold-border-strong);
+  box-shadow: 0 0 16px rgba(255, 209, 138, 0.38);
+}
+
+.gold-circle-btn:active {
+  transform: scale(0.95);
+}
+
+/* =========================================================
+   5. 3-COLUMN 1440px DESKTOP WORKSPACE
+      - LEFT:   Finger-Thin Expandable Control Center Rail (56px)
+      - CENTER: Frameless 3D GLB Stage (#glb-canvas-container)
+      - RIGHT:  Chat Panel ('Chat with Ask Ramses')
+      - BOTTOM: Full-Width Royal Liquid Glass Composer Bar
+   ========================================================= */
+.workspace {
+  position: relative;
+  z-index: 10;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: var(--rail-width) minmax(0, 1.05fr) minmax(350px, 1.08fr);
+  grid-template-rows: minmax(0, 1fr) clamp(64px, 7.2vh, 76px);
+  gap: clamp(8px, 0.85vw, 12px);
+}
+
+/* =========================================================
+   6. LEFT COLUMN: FINGER-THIN CONTROL CENTER RAIL (56px, NO ARROWS)
+   ========================================================= */
+.slim-rail {
+  grid-column: 1;
+  grid-row: 1;
+  width: var(--rail-width);
+  min-height: 0;
+  border-radius: 99px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.slim-rail:hover {
+  border-color: var(--gold-border-strong);
+  box-shadow:
+    0 12px 36px rgba(20, 8, 34, 0.68),
+    0 0 24px rgba(255, 209, 138, 0.32),
+    inset 0 2px 3px rgba(255, 246, 224, 0.55);
+}
+
+.rail-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+}
+
+.rail-orb {
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(73, 48, 95, 0.85), rgba(43, 25, 72, 0.95));
+  border: 1.4px solid rgba(255, 209, 138, 0.68);
+  color: var(--gold-primary);
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 1.5px rgba(255, 248, 231, 0.35);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rail-orb:hover {
+  transform: scale(1.08);
+  border-color: var(--gold-light);
+  box-shadow: 0 0 16px rgba(255, 209, 138, 0.45);
+}
+
+/* 3D Water-Droplet Specular Highlight on Selected Control Widget */
+.rail-orb.active,
+.drawer-icon-orb.active {
+  border: 1.8px solid var(--gold-light);
+  background:
+    radial-gradient(ellipse at 72% 20%, rgba(255, 255, 255, 0.36), transparent 32%),
+    linear-gradient(145deg, #6e3b88 0%, #381b56 55%, #1d0c33 100%);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 252, 240, 0.65),
+    0 0 18px rgba(255, 209, 138, 0.52);
+}
+
+.rail-orb.active::after,
+.drawer-icon-orb.active::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  width: 9px;
+  height: 12px;
+  border-radius: 65% 35% 60% 40%;
+  transform: rotate(32deg);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.16) 60%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+
+/* =========================================================
+   7. EXPANDED ROYAL PURPLE & GOLD CONTROL CENTER DRAWER
+      (SLIDES OUT FROM LEFT WHEN CLICKING THE SLIM RAIL)
+   ========================================================= */
+.drawer-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  z-index: 40;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s ease-in-out;
+}
+
+.drawer-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.drawer-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(86%, 350px);
+  border-radius: 0 40px 40px 0;
+  background: var(--glass-drawer);
+  border-right: 2.2px solid var(--gold-primary);
+  border-top: 2.2px solid var(--gold-primary);
+  border-bottom: 2.2px solid var(--gold-primary);
+  box-shadow:
+    0 0 36px rgba(255, 209, 138, 0.38),
+    14px 0 34px rgba(0, 0, 0, 0.82),
+    inset -2px 0 12px rgba(255, 209, 138, 0.24);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-105%);
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drawer-overlay.open .drawer-panel {
+  transform: translateX(0);
+}
+
+#drawerBgCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.drawer-inner {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 20px 18px;
+  overflow: hidden;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 209, 138, 0.35);
+}
+
+.drawer-header h2 {
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.drawer-close-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #452157;
+  border: 1.6px solid rgba(255, 209, 138, 0.85);
+  color: var(--gold-primary);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 14px rgba(255, 209, 138, 0.3), inset 0 1.5px 1.5px rgba(255, 245, 220, 0.45);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.drawer-close-circle:hover {
+  background: #572a6e;
+  transform: scale(1.05);
+}
+
+.drawer-menu-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-right: 4px;
+}
+
+.drawer-menu-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.drawer-menu-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 209, 138, 0.35);
+  border-radius: 99px;
+}
+
+.drawer-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: left;
+  padding: 3px 0;
+}
+
+.drawer-icon-orb {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #49305f, #2b1948);
+  border: 1.5px solid rgba(255, 209, 138, 0.82);
+  color: var(--gold-primary);
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  box-shadow: 0 0 14px rgba(255, 209, 138, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.drawer-row:hover .drawer-icon-orb {
+  transform: scale(1.06);
+  box-shadow: 0 0 18px rgba(255, 209, 138, 0.42);
+}
+
+.drawer-row-label {
+  flex: 1;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--gold-soft);
+  transition: color 0.2s ease;
+}
+
+.drawer-row:hover .drawer-row-label {
+  color: var(--gold-primary);
+}
+
+/* Interactive Control Panel Card inside Drawer */
+.drawer-control-box {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: rgba(42, 20, 62, 0.72);
+  border: 1.4px solid rgba(255, 209, 138, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-control-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--gold-primary);
+}
+
+.drawer-control-desc {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.drawer-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.drawer-chip {
+  padding: 5px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-primary);
+  background: rgba(73, 48, 95, 0.75);
+  border: 1px solid rgba(255, 209, 138, 0.55);
+  transition: all 0.2s ease;
+}
+
+.drawer-chip:hover,
+.drawer-chip.selected {
+  background: linear-gradient(90deg, #ffd18a, #ffe3b0);
+  color: #1a0c33;
+  border-color: var(--gold-light);
+}
+
+/* =========================================================
+   8. CENTER COLUMN: FRAMELESS 3D GLB STAGE
+   ========================================================= */
+.stage-3d-area {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+/* Subtle Golden Floor Ambient Glow for 3D GLB Model */
+.stage-3d-area::after {
+  content: "";
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 74%;
+  height: 18%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 209, 138, 0.16) 0%, rgba(138, 72, 168, 0.08) 48%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Mount your Three.js WebGLRenderer or <model-viewer> GLB model inside #glb-canvas-container */
+#glb-canvas-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  z-index: 1;
+}
+
+/* Floating Voice Call Status Pill inside 3D Stage */
+.voice-call-hud {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 16px);
+  padding: 8px 15px;
+  border-radius: 99px;
+  background: rgba(34, 16, 54, 0.92);
+  border: 1.5px solid var(--gold-primary);
+  box-shadow: 0 12px 32px rgba(10, 4, 20, 0.82), 0 0 22px rgba(255, 209, 138, 0.35);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  display: none;
+  align-items: center;
+  gap: 10px;
+  z-index: 16;
+  white-space: nowrap;
+}
+
+.voice-call-hud.active {
+  display: flex;
+}
+
+.hud-eq {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 16px;
+}
+
+.hud-eq span {
+  display: block;
+  width: 2.5px;
+  border-radius: 3px;
+  background: var(--gold-primary);
+  animation: hudWave 0.82s ease-in-out infinite;
+}
+
+.hud-eq span:nth-child(1) { height: 6px; animation-delay: 0s; }
+.hud-eq span:nth-child(2) { height: 12px; animation-delay: 0.14s; }
+.hud-eq span:nth-child(3) { height: 16px; animation-delay: 0.28s; }
+.hud-eq span:nth-child(4) { height: 12px; animation-delay: 0.42s; }
+.hud-eq span:nth-child(5) { height: 6px; animation-delay: 0.56s; }
+
+@keyframes hudWave {
+  0%, 100% { transform: scaleY(0.5); opacity: 0.65; }
+  50% { transform: scaleY(1.2); opacity: 1; }
+}
+
+.hud-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-light);
+}
+
+.hud-end-btn {
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffb4b4;
+  background: rgba(255, 75, 75, 0.2);
+  border: 1px solid rgba(255, 110, 110, 0.5);
+}
+
+/* =========================================================
+   9. RIGHT COLUMN: CHAT PANEL ('Chat with Ask Ramses')
+      - Pure Animations Only: Deep Research, Image Scan, Audio Spectrum
+   ========================================================= */
+.chat-panel {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius-panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.chat-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 209, 138, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: none;
+  background: rgba(34, 16, 54, 0.45);
+}
+
+.chat-header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffd18a;
+  box-shadow: 0 0 10px #ffd18a;
+}
+
+.chat-scroll-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chat-scroll-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+.chat-scroll-body::-webkit-scrollbar-track {
+  background: rgba(33, 17, 61, 0.25);
+}
+
+.chat-scroll-body::-webkit-scrollbar-thumb {
+  background: rgba(255, 209, 138, 0.4);
+  border-radius: 99px;
+}
+
+/* Welcome State inside Chat */
+.welcome-banner {
+  border-radius: 18px;
+  padding: 13px 15px;
+  background: linear-gradient(145deg, rgba(82, 41, 102, 0.45), rgba(34, 15, 52, 0.68));
+  border: 1.3px solid rgba(255, 209, 138, 0.55);
+  box-shadow: 0 8px 24px rgba(15, 6, 28, 0.4);
+}
+
+.welcome-banner h3 {
+  font-size: 15px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.welcome-banner p {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+/* Chat Feed Messages */
+.chat-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.msg-user {
+  align-self: flex-end;
+  background: rgba(62, 35, 98, 0.92);
+  border: 1.2px solid rgba(255, 209, 138, 0.42);
+  color: #fff3d6;
+  font-size: 12.5px;
+  padding: 9px 13px;
+  border-radius: 16px 16px 4px 16px;
+  max-width: 85%;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
+  animation: fadeUp 0.24s ease;
+}
+
+.msg-ai {
+  align-self: flex-start;
+  background: rgba(34, 18, 56, 0.95);
+  border: 1.2px solid rgba(255, 209, 138, 0.55);
+  color: var(--gold-primary);
+  font-size: 12.5px;
+  padding: 9px 13px;
+  border-radius: 16px 16px 16px 4px;
+  max-width: 88%;
+  line-height: 1.48;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+  animation: fadeUp 0.24s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================================
+   10. RICH ANIMATED CARDS (DEEP RESEARCH, IMAGE SCAN, AUDIO SPECTRUM)
+   ========================================================= */
+.anim-card {
+  align-self: flex-start;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(68, 32, 92, 0.88), rgba(24, 10, 40, 0.96));
+  border: 1.5px solid var(--gold-primary);
+  box-shadow: 0 10px 26px rgba(14, 5, 26, 0.72), 0 0 20px rgba(255, 209, 138, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  animation: fadeUp 0.28s ease;
+}
+
+.anim-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-primary);
+}
+
+.anim-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Spinning Golden Dual-Ring Radar for Deep Research */
+.radar-rings {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+}
+
+.radar-rings::before,
+.radar-rings::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+
+.radar-rings::before {
+  inset: 0;
+  border-top-color: var(--gold-primary);
+  border-right-color: rgba(255, 209, 138, 0.35);
+  animation: spinCW 0.9s linear infinite;
+}
+
+.radar-rings::after {
+  inset: 4px;
+  border-bottom-color: var(--gold-light);
+  border-left-color: rgba(255, 248, 231, 0.35);
+  animation: spinCCW 0.65s linear infinite;
+}
+
+.radar-rings.done::before,
+.radar-rings.done::after {
+  animation: none;
+  border-color: var(--gold-primary);
+}
+
+@keyframes spinCW { to { transform: rotate(360deg); } }
+@keyframes spinCCW { to { transform: rotate(-360deg); } }
+
+/* Step Pills inside Deep Research Card */
+.research-steps {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.step-pill {
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: rgba(26, 12, 44, 0.72);
+  border: 1px solid rgba(255, 209, 138, 0.25);
+  transition: all 0.3s ease;
+}
+
+.step-pill.active {
+  color: #1a0c33;
+  background: linear-gradient(90deg, #ffd18a, #ffe3b0);
+  border-color: var(--gold-light);
+  box-shadow: 0 0 12px rgba(255, 209, 138, 0.45);
+}
+
+/* Image Scan Preview Box with Sweeping Golden Laser */
+.image-scan-box {
+  position: relative;
+  height: 76px;
+  border-radius: 13px;
+  background: rgba(18, 8, 32, 0.85);
+  border: 1px solid rgba(255, 209, 138, 0.4);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 10px;
+}
+
+.image-scan-thumb {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.3px solid var(--gold-primary);
+  flex: none;
+}
+
+.image-scan-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scan-laser-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, transparent, #fff8e7, #ffd18a, transparent);
+  box-shadow: 0 0 12px #ffd18a, 0 0 20px #fff8e7;
+  animation: sweepVertical 1.35s ease-in-out infinite;
+}
+
+.scan-laser-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, transparent, #fff8e7, #ffd18a, transparent);
+  box-shadow: 0 0 10px #ffd18a;
+  animation: sweepHorizontal 1.75s ease-in-out infinite;
+}
+
+@keyframes sweepVertical {
+  0%, 100% { top: 4%; }
+  50% { top: 92%; }
+}
+
+@keyframes sweepHorizontal {
+  0%, 100% { left: 6%; }
+  50% { left: 90%; }
+}
+
+/* Oscillating Golden Audio Spectrum Analyzer Bars */
+.audio-spectrum {
+  height: 36px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(18, 8, 32, 0.82);
+  border: 1px solid rgba(255, 209, 138, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+}
+
+.spec-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #fff8e7, #ffd18a);
+  box-shadow: 0 0 8px rgba(255, 209, 138, 0.45);
+  animation: specBounce 0.75s ease-in-out infinite;
+}
+
+.spec-bar:nth-child(odd) { animation-duration: 0.62s; }
+.spec-bar:nth-child(3n) { animation-duration: 0.88s; }
+.spec-bar:nth-child(4n) { animation-delay: 0.18s; }
+.spec-bar:nth-child(5n) { animation-delay: 0.32s; }
+
+.audio-spectrum.settled .spec-bar {
+  animation: none;
+  height: 5px;
+  opacity: 0.55;
+}
+
+@keyframes specBounce {
+  0%, 100% { height: 5px; opacity: 0.55; }
+  50% { height: 24px; opacity: 1; }
+}
+
+.progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 209, 138, 0.16);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 18%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #e6b05c, #fff8e7, #ffd18a);
+  box-shadow: 0 0 10px rgba(255, 209, 138, 0.75);
+  transition: width 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.anim-desc {
+  font-size: 11.5px;
+  color: #fff2d6;
+  line-height: 1.48;
+}
+
+/* =========================================================
+   11. BOTTOM FULL-WIDTH ROYAL LIQUID GLASS COMPOSER BAR
+   ========================================================= */
+.bottom-bar {
+  grid-column: 1 / 4;
+  grid-row: 2;
+  min-width: 0;
+  width: 100%;
+  border-radius: 99px;
+  background: var(--glass-pill);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1.8px solid var(--gold-border-strong);
+  box-shadow:
+    0 12px 32px rgba(20, 8, 34, 0.65),
+    0 0 22px rgba(255, 209, 138, 0.24),
+    inset 0 2px 2.5px rgba(255, 246, 224, 0.5),
+    inset 0 -1.5px 2px rgba(255, 209, 138, 0.35);
+  padding: 0 clamp(10px, 1vw, 14px);
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 0.8vw, 10px);
+  position: relative;
+  z-index: 20;
+}
+
+.bottom-bar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(255, 252, 240, 0.92), transparent);
+  pointer-events: none;
+}
+
+.plus-wrap {
+  position: relative;
+  flex: none;
+}
+
+.btn-plus {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(184, 101, 155, 0.42), rgba(79, 36, 94, 0.78));
+  border: 1.5px solid var(--gold-border-strong);
+  box-shadow: 0 0 14px rgba(255, 209, 138, 0.32), inset 0 1px 1.5px rgba(255, 240, 210, 0.38);
+  color: var(--gold-primary);
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s ease;
+}
+
+.btn-plus:hover {
+  transform: scale(1.05);
+}
+
+.btn-plus svg {
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-plus.open svg {
+  transform: rotate(45deg);
+}
+
+.plus-popover {
+  position: absolute;
+  left: 0;
+  bottom: 52px;
+  min-width: 215px;
+  padding: 10px 12px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 35;
+  transform-origin: bottom left;
+  opacity: 0;
+  transform: translateY(10px) scale(0.92);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.plus-popover.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.plus-popover button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--gold-primary);
+  text-align: left;
+  transition: background 0.18s ease;
+}
+
+.plus-popover button:hover {
+  background: rgba(255, 209, 138, 0.14);
+}
+
+.popover-sep {
+  height: 1px;
+  background: rgba(255, 209, 138, 0.35);
+  width: 100%;
+}
+
+.bar-tool-pill {
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 99px;
+  background: rgba(86, 41, 99, 0.62);
+  border: 1.4px solid rgba(255, 209, 138, 0.72);
+  box-shadow: 0 0 12px rgba(255, 209, 138, 0.22), inset 0 1px 1px rgba(255, 240, 210, 0.3);
+  color: var(--gold-primary);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex: none;
+  transition: all 0.2s ease;
+}
+
+.bar-tool-pill:hover {
+  background: rgba(114, 54, 132, 0.8);
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 16px rgba(255, 209, 138, 0.36);
+}
+
+.bar-divider {
+  height: 22px;
+  width: 1px;
+  background: rgba(255, 209, 138, 0.4);
+  flex: none;
+}
+
+.composer-input {
+  flex: 1 1 80px;
+  min-width: 60px;
+  height: 40px;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--gold-primary);
+}
+
+.composer-input::placeholder {
+  color: rgba(255, 209, 138, 0.72);
+}
+
+.btn-send {
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #ffd18a, #ffe3b0);
+  color: #1a0c33;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.btn-send:hover {
+  transform: scale(1.04);
+  filter: brightness(1.06);
+}
+
+.btn-mic {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(86, 41, 99, 0.48);
+  border: 1.2px solid rgba(255, 209, 138, 0.62);
+  color: var(--gold-primary);
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-mic:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 12px rgba(255, 209, 138, 0.28);
+}
+
+.btn-mic.recording {
+  background: rgba(186, 62, 118, 0.75);
+  border-color: var(--gold-light);
+  color: var(--gold-light);
+  box-shadow: 0 0 18px rgba(255, 209, 138, 0.55);
+}
+
+/* Standalone Circular 5-Bar Symmetric Gold Waveform Voice Call Button */
+.btn-voice-wave {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border: 1.6px solid var(--gold-border-strong);
+  background:
+    radial-gradient(ellipse at 32% 22%, rgba(255, 248, 231, 0.26), transparent 46%),
+    linear-gradient(155deg, rgba(102, 54, 114, 0.68) 0%, rgba(36, 16, 54, 0.92) 60%, rgba(21, 9, 36, 0.98) 100%);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 248, 231, 0.48),
+    inset 0 -3px 6px rgba(13, 7, 27, 0.85),
+    0 0 16px rgba(255, 209, 138, 0.32);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-voice-wave:hover {
+  transform: scale(1.06);
+  border-color: #fff8e7;
+  box-shadow: 0 0 22px rgba(255, 209, 138, 0.52);
+}
+
+.btn-voice-wave.voice-active {
+  border-color: #fff8e7;
+  background: linear-gradient(145deg, rgba(186, 104, 158, 0.68), rgba(62, 26, 82, 0.94));
+  box-shadow: 0 0 26px rgba(255, 209, 138, 0.62);
+}
+
+.btn-voice-wave.voice-active .w-bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: symmetricBarWave 0.85s ease-in-out infinite;
+}
+
+.btn-voice-wave.voice-active .w-bar-1 { animation-delay: 0s; }
+.btn-voice-wave.voice-active .w-bar-2 { animation-delay: 0.14s; }
+.btn-voice-wave.voice-active .w-bar-3 { animation-delay: 0.28s; }
+.btn-voice-wave.voice-active .w-bar-4 { animation-delay: 0.14s; }
+.btn-voice-wave.voice-active .w-bar-5 { animation-delay: 0s; }
+
+@keyframes symmetricBarWave {
+  0%, 100% { transform: scaleY(0.65); }
+  50% { transform: scaleY(1.25); }
+}
+
+/* Toast Notification Popup */
+.toast-pill {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(44, 21, 73, 0.95);
+  color: #ffe3b0;
+  border: 1px solid rgba(255, 209, 138, 0.55);
+  padding: 7px 18px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.toast-pill.show {
+  opacity: 1;
+}
+</style>
+</head>
+<body>
+
+<div class="viewport-frame">
+  <main class="app-stage" id="appStage">
+    <!-- Starry Gold Canvas Background -->
+    <canvas id="mainBgCanvas"></canvas>
+
+    <!-- Left & Right Egyptian Hieroglyphic Side Pillars -->
+    <div class="hiero-pillar left" aria-hidden="true">
+      <span>𓅃𓇳</span>
+      <span>𓋹𓆓𓋴</span>
+      <span>𓅓𓂧𓏏</span>
+      <span>𓂀𓏤</span>
+      <span>𓀀𓁐𓏥</span>
+      <span>𓃶𓆣</span>
+      <span>𓇓𓏏𓈖</span>
+      <span>𓊹𓄤</span>
+      <span>𓅃𓂧</span>
+      <span>𓋹𓍑𓋴</span>
+      <span>𓆄𓏏</span>
+      <span>𓀠𓇳</span>
+      <span>𓅓𓈖𓍑</span>
+      <span>𓉴𓏤</span>
+    </div>
+
+    <div class="hiero-pillar right" aria-hidden="true">
+      <span>𓋹𓍑𓋴</span>
+      <span>𓇓𓏏𓈖</span>
+      <span>𓅓𓂧𓏏</span>
+      <span>𓅃𓇳</span>
+      <span>𓃶𓏤</span>
+      <span>𓀠𓆣</span>
+      <span>𓂀𓄤</span>
+      <span>𓆄𓏏</span>
+      <span>𓊹𓉴</span>
+      <span>𓀀𓁐𓏥</span>
+      <span>𓂧𓏏</span>
+      <span>𓋹𓆓</span>
+      <span>𓅓𓇳</span>
+      <span>𓅃𓂀</span>
+    </div>
+
+    <!-- =========================================================
+         1. TOP BAR (CLEAN 'ASK RAMSES' TITLE + CIRCULAR CONTROLS)
+         ========================================================= -->
+    <header class="topbar">
+      <div class="brand-title gold-text-reflection">Ask Ramses</div>
+
+      <div class="top-actions">
+        <button type="button" class="gold-circle-btn" id="openControlTopBtn" aria-label="Control Center" title="Control Center">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+        <button type="button" class="gold-circle-btn" id="fullscreenBtn" aria-label="Fullscreen" title="Fullscreen">
+          <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         2. 3-COLUMN 1440px DESKTOP WORKSPACE
+            - LEFT:   Finger-Thin Expandable Control Center Rail (56px)
+            - CENTER: Frameless 3D GLB Stage (#glb-canvas-container)
+            - RIGHT:  Chat Panel ('Chat with Ask Ramses')
+            - BOTTOM: Full-Width Royal Liquid Glass Composer Bar
+         ========================================================= -->
+    <section class="workspace">
+      <!-- LEFT EDGE: FINGER-THIN SLIM CONTROL CENTER RAIL (56px, NO ARROWS) -->
+      <aside class="slim-rail liquid-glass" id="slimRail" role="button" tabindex="0" aria-label="Open Control Center" title="Click to expand Control Center">
+        <div class="rail-stack">
+          <!-- Home -->
+          <button type="button" class="rail-orb active" data-widget="Home" title="Home" aria-label="Home">
+            <svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>
+          </button>
+
+          <!-- 3D Avatar -->
+          <button type="button" class="rail-orb" data-widget="3D Avatar" title="3D Avatar" aria-label="3D Avatar">
+            <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 22V12m9-5l-9 5-9-5"/></svg>
+          </button>
+
+          <!-- Rigging Studio -->
+          <button type="button" class="rail-orb" data-widget="Rigging Studio" title="Rigging Studio" aria-label="Rigging Studio">
+            <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5" stroke-width="2"/><circle cx="6" cy="18" r="2.5" stroke-width="2"/><circle cx="18" cy="18" r="2.5" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="M12 7.5v4.5m0 0L7.5 16m4.5-4l4.5 4"/></svg>
+          </button>
+
+          <!-- Gem Personas -->
+          <button type="button" class="rail-orb" data-widget="Gem Personas" title="Gem Personas" aria-label="Gem Personas">
+            <svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>
+          </button>
+
+          <!-- Live Voice -->
+          <button type="button" class="rail-orb" data-widget="Live Voice" title="Live Voice" aria-label="Live Voice">
+            <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2.2" d="M4 10v4m4-7v10m4-13v16m4-13v10m4-7v4"/></svg>
+          </button>
+
+          <!-- RAG Library -->
+          <button type="button" class="rail-orb" data-widget="RAG Library" title="RAG Library" aria-label="RAG Library">
+            <svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h10v2H4v-2z"/></svg>
+          </button>
+        </div>
+
+        <div class="rail-stack">
+          <!-- Settings -->
+          <button type="button" class="rail-orb" data-widget="Settings" title="Settings" aria-label="Settings">
+            <svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+          </button>
+
+          <!-- About -->
+          <button type="button" class="rail-orb" data-widget="About" title="About" aria-label="About">
+            <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"/><path stroke-linecap="round" stroke-width="2.2" d="M12 11v5m0-8h.01"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- CENTER COLUMN: COMPLETELY FRAMELESS 3D GLB STAGE -->
+      <section class="stage-3d-area" aria-label="3D GLB Viewport">
+        <!-- Mount your Three.js WebGLRenderer or <model-viewer> GLB model inside #glb-canvas-container -->
+        <div id="glb-canvas-container"></div>
+
+        <!-- Floating Voice Call Status Pill -->
+        <div class="voice-call-hud" id="voiceCallHud" role="status" aria-live="polite">
+          <div class="hud-eq" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span class="hud-text">Live Voice Active • Ask Ramses</span>
+          <button type="button" class="hud-end-btn" id="endVoiceHudBtn">End</button>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: CHAT PANEL ('Chat with Ask Ramses') -->
+      <aside class="chat-panel liquid-glass" aria-label="Chat with Ask Ramses">
+        <div class="chat-header">
+          <div class="chat-header-title">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Chat with <strong class="gold-text-reflection">Ask Ramses</strong></span>
+          </div>
+        </div>
+
+        <div class="chat-scroll-body">
+          <div class="welcome-banner">
+            <h3 class="gold-text-reflection">How can I help you today?</h3>
+            <p>Ask anything, launch <strong>Deep Research</strong>, or upload an image / audio clip for live animated analysis.</p>
+          </div>
+
+          <!-- Interactive Chat & Rich Animation Feed -->
+          <div id="chatFeed" class="chat-feed"></div>
+        </div>
+      </aside>
+
+      <!-- =========================================================
+           3. BOTTOM FULL-WIDTH ROYAL LIQUID GLASS COMPOSER BAR
+           ========================================================= -->
+      <section class="bottom-bar" aria-label="Message and Analysis Composer">
+        <!-- '+' Tool Popover Button -->
+        <div class="plus-wrap">
+          <button type="button" class="btn-plus" id="plusToggleBtn" aria-label="More tools">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 4v16m8-8H4"></path>
+            </svg>
+          </button>
+
+          <div id="plusMenuPopover" class="plus-popover liquid-glass">
+            <button type="button" id="popImageAnalysisBtn">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                <circle cx="12" cy="13" r="3" stroke-width="2"></circle>
+              </svg>
+              <span>Image Analysis</span>
+            </button>
+            <div class="popover-sep"></div>
+            <button type="button" id="popDeepResearchBtn">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+              <span>Deep Research</span>
+            </button>
+            <div class="popover-sep"></div>
+            <button type="button" id="popAudioAnalysisBtn">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"></path>
+              </svg>
+              <span>Audio Analysis</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Direct Deep Research Pill -->
+        <button type="button" class="bar-tool-pill" id="barDeepResearchBtn" title="Run animated Deep Research">
+          <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+          <span>Deep Research</span>
+        </button>
+
+        <!-- Direct Image Analysis Pill -->
+        <button type="button" class="bar-tool-pill" id="barImageAnalysisBtn" title="Upload image for laser scan analysis">
+          <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+            <circle cx="12" cy="13" r="3" stroke-width="2"></circle>
+          </svg>
+          <span>Image Analysis</span>
+        </button>
+
+        <div class="bar-divider"></div>
+
+        <!-- Text Input -->
+        <input id="promptInput" type="text" class="composer-input" placeholder="Type your message to Ask Ramses..." autocomplete="off">
+
+        <!-- Send Button -->
+        <button type="button" class="btn-send" id="sendBtn" aria-label="Send">
+          <span>Send</span>
+        </button>
+
+        <!-- Microphone Toggle Button -->
+        <button type="button" class="btn-mic" id="micBtn" aria-label="Microphone" title="Microphone">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+          </svg>
+        </button>
+
+        <!-- Standalone Circular 5-Bar Symmetric Gold Waveform Voice Call Button -->
+        <button type="button" class="btn-voice-wave" id="voiceWaveBtn" aria-label="Live Voice Call" title="Live Voice Call" aria-pressed="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect class="w-bar w-bar-1" x="3.5" y="9.5" width="2.2" height="5" rx="1.1" fill="#ffd18a"/>
+            <rect class="w-bar w-bar-2" x="7.2" y="6.5" width="2.2" height="11" rx="1.1" fill="#ffd18a"/>
+            <rect class="w-bar w-bar-3" x="10.9" y="4" width="2.2" height="16" rx="1.1" fill="#fff8e7"/>
+            <rect class="w-bar w-bar-4" x="14.6" y="6.5" width="2.2" height="11" rx="1.1" fill="#ffd18a"/>
+            <rect class="w-bar w-bar-5" x="18.3" y="9.5" width="2.2" height="5" rx="1.1" fill="#ffd18a"/>
+          </svg>
+        </button>
+
+        <input type="file" id="imageFileInput" accept="image/*" hidden>
+        <input type="file" id="audioFileInput" accept="audio/*" hidden>
+      </section>
+    </section>
+
+    <!-- Toast Notification Popup -->
+    <div id="toast" class="toast-pill" role="status" aria-live="polite">
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--gold-primary);"></span>
+      <span id="toastMessage">Ready</span>
+    </div>
+
+    <!-- =========================================================
+         4. EXPANDED ROYAL PURPLE & GOLD CONTROL CENTER DRAWER
+            (SLIDES OUT WHEN CLICKING THE FINGER-THIN RAIL)
+         ========================================================= -->
+    <div id="drawerOverlay" class="drawer-overlay">
+      <aside id="drawerPanel" class="drawer-panel">
+        <!-- Starry Drawer Canvas -->
+        <canvas id="drawerBgCanvas"></canvas>
+
+        <div class="drawer-inner">
+          <!-- Drawer Header -->
+          <div class="drawer-header">
+            <h2 class="gold-text-reflection">Control Center</h2>
+            <button type="button" class="drawer-close-circle" id="closeDrawerBtn" aria-label="Close Control Center">
+              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- All 8 Ask Ramses Control Widgets with Water-Droplet Active State -->
+          <div class="drawer-menu-list">
+            <button type="button" class="drawer-row" data-drawer-widget="Home">
+              <div class="drawer-icon-orb active" data-orb="Home">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>
+              </div>
+              <span class="drawer-row-label">Home</span>
+            </button>
+
+            <button type="button" class="drawer-row" data-drawer-widget="3D Avatar">
+              <div class="drawer-icon-orb" data-orb="3D Avatar">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 22V12m9-5l-9 5-9-5"/></svg>
+              </div>
+              <span class="drawer-row-label">3D Avatar</span>
+            </button>
+
+            <button type="button" class="drawer-row" data-drawer-widget="Rigging Studio">
+              <div class="drawer-icon-orb" data-orb="Rigging Studio">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5" stroke-width="2"/><circle cx="6" cy="18" r="2.5" stroke-width="2"/><circle cx="18" cy="18" r="2.5" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="M12 7.5v4.5m0 0L7.5 16m4.5-4l4.5 4"/></svg>
+              </div>
+              <span class="drawer-row-label">Rigging Studio</span>
+            </button>
+
+            <button type="button" class="drawer-row" data-drawer-widget="Gem Personas">
+              <div class="drawer-icon-orb" data-orb="Gem Personas">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>
+              </div>
+              <span class="drawer-row-label">Gem Personas</span>
+            </button>
+
+            <button type="button" class="drawer-row" data-drawer-widget="Live Voice">
+              <div class="drawer-icon-orb" data-orb="Live Voice">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2.2" d="M4 10v4m4-7v10m4-13v16m4-13v10m4-7v4"/></svg>
+              </div>
+              <span class="drawer-row-label">Live Voice</span>
+            </button>
+
+            <button type="button" class="drawer-row" data-drawer-widget="RAG Library">
+              <div class="drawer-icon-orb" data-orb="RAG Library">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h10v2H4v-2z"/></svg>
+              </div>
+              <span class="drawer-row-label">RAG Library</span>
+            </button>
+
+            <button type="button" class="drawer-row" data-drawer-widget="Settings">
+              <div class="drawer-icon-orb" data-orb="Settings">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+              </div>
+              <span class="drawer-row-label">Settings</span>
+            </button>
+
+            <button type="button" class="drawer-row" data-drawer-widget="About">
+              <div class="drawer-icon-orb" data-orb="About">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"/><path stroke-linecap="round" stroke-width="2.2" d="M12 11v5m0-8h.01"/></svg>
+              </div>
+              <span class="drawer-row-label">About</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Interactive Widget Inspector Box -->
+          <div class="drawer-control-box" id="drawerInspector">
+            <div class="drawer-control-title" id="inspectorTitle">Home • Workspace Overview</div>
+            <div class="drawer-control-desc" id="inspectorDesc">Frameless 3D GLB stage active in the center viewport with real-time chat & analysis on the right.</div>
+            <div class="drawer-chip-row" id="inspectorChips">
+              <button type="button" class="drawer-chip selected" data-chip="Frameless 3D Stage">Frameless 3D Stage</button>
+              <button type="button" class="drawer-chip" data-chip="Reset Camera">Reset Camera</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script>
+/* =========================================================
+   ASK RAMSES — ROYAL LIQUID GLASS 1440px DESKTOP CONTROLLER
+   ========================================================= */
+(function () {
+  'use strict';
+
+  let isPlusMenuOpen = false;
+  let isVoiceCallActive = false;
+  let toastTimeout = null;
+
+  const appStage = document.getElementById('appStage');
+  const slimRail = document.getElementById('slimRail');
+  const drawerOverlay = document.getElementById('drawerOverlay');
+  const drawerPanel = document.getElementById('drawerPanel');
+  const chatFeed = document.getElementById('chatFeed');
+  const chatScrollBody = document.querySelector('.chat-scroll-body');
+  const promptInput = document.getElementById('promptInput');
+  const imageFileInput = document.getElementById('imageFileInput');
+  const audioFileInput = document.getElementById('audioFileInput');
+  const voiceWaveBtn = document.getElementById('voiceWaveBtn');
+  const voiceCallHud = document.getElementById('voiceCallHud');
+
+  const WIDGET_CONFIG = {
+    'Home': {
+      title: 'Home • Workspace Overview',
+      desc: 'Frameless 3D GLB stage active in the center viewport with real-time chat & analysis on the right.',
+      chips: ['Frameless 3D Stage', 'Reset Camera']
+    },
+    '3D Avatar': {
+      title: '3D Avatar • GLB Viewport',
+      desc: 'Ready to render your Ramses GLB/GLTF mesh inside #glb-canvas-container with royal gold floor lighting.',
+      chips: ['Royal Lighting', 'Auto Orbit', 'Wireframe']
+    },
+    'Rigging Studio': {
+      title: 'Rigging Studio • Facial & Lip-Sync',
+      desc: 'Configure blendshapes, jaw visemes, and subtle idle breathing animations for the 3D avatar.',
+      chips: ['Idle Breath', 'Lip-Sync Ready', 'Eye Tracking']
+    },
+    'Gem Personas': {
+      title: 'Gem Personas • Royal Modes',
+      desc: 'Switch the conversational tone and historical knowledge depth of Ask Ramses.',
+      chips: ['Pharaoh Ramses II', 'Royal Historian', 'Concise Guide']
+    },
+    'Live Voice': {
+      title: 'Live Voice • Full-Duplex Audio',
+      desc: 'Toggle low-latency voice conversation using the circular 5-bar waveform button.',
+      chips: ['Start Voice Call', 'Mute Mic']
+    },
+    'RAG Library': {
+      title: 'RAG Library • Knowledge Archive',
+      desc: 'Indexed historical scrolls, hieroglyphic lexicons, and architectural records.',
+      chips: ['Abu Simbel Scrolls', 'Kadesh Records', 'Hieroglyphics']
+    },
+    'Settings': {
+      title: 'Settings • Liquid Glass Engine',
+      desc: 'Royal Cosmic Purple & Gold Liquid Glass shaders running at full 1440px desktop resolution.',
+      chips: ['High Blur (24px)', 'Starry Particles']
+    },
+    'About': {
+      title: 'About • Ask Ramses',
+      desc: 'Interactive 3D conversational web interface crafted with Royal Liquid Glass aesthetics.',
+      chips: ['Version 2.0 Web']
+    }
+  };
+
+  function showToast(text) {
+    const toast = document.getElementById('toast');
+    const toastMessage = document.getElementById('toastMessage');
+    toastMessage.textContent = text;
+    toast.classList.add('show');
+    if (toastTimeout) clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2300);
+  }
+
+  function scrollChatToBottom() {
+    if (chatScrollBody) {
+      chatScrollBody.scrollTop = chatScrollBody.scrollHeight;
+    }
+  }
+
+  /* ---------------------------------------------------------
+     1. FINGER-THIN RAIL -> EXPANDS INTO ROYAL STARRY DRAWER
+     --------------------------------------------------------- */
+  function selectWidget(widgetName) {
+    document.querySelectorAll('.rail-orb').forEach(orb => {
+      orb.classList.toggle('active', orb.dataset.widget === widgetName);
+    });
+    document.querySelectorAll('.drawer-icon-orb').forEach(orb => {
+      orb.classList.toggle('active', orb.dataset.orb === widgetName);
+    });
+
+    const cfg = WIDGET_CONFIG[widgetName] || WIDGET_CONFIG['Home'];
+    document.getElementById('inspectorTitle').textContent = cfg.title;
+    document.getElementById('inspectorDesc').textContent = cfg.desc;
+
+    const chipsContainer = document.getElementById('inspectorChips');
+    chipsContainer.innerHTML = '';
+    cfg.chips.forEach((chipText, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'drawer-chip' + (idx === 0 ? ' selected' : '');
+      btn.textContent = chipText;
+      btn.addEventListener('click', () => {
+        chipsContainer.querySelectorAll('.drawer-chip').forEach(c => c.classList.remove('selected'));
+        btn.classList.add('selected');
+        if (chipText === 'Start Voice Call') toggleVoiceCall(true);
+        else if (chipText === 'Mute Mic') toggleVoiceCall(false);
+        showToast(`${widgetName}: ${chipText}`);
+      });
+      chipsContainer.appendChild(btn);
+    });
+  }
+
+  function openDrawer(widgetName) {
+    if (widgetName) selectWidget(widgetName);
+    drawerOverlay.classList.add('open');
+    resizeDrawerCanvas();
+  }
+
+  function dismissDrawer() {
+    drawerOverlay.classList.remove('open');
+  }
+
+  slimRail.addEventListener('click', (e) => {
+    const orb = e.target.closest('.rail-orb');
+    const widgetName = orb ? orb.dataset.widget : null;
+    openDrawer(widgetName);
+  });
+
+  slimRail.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openDrawer();
+    }
+  });
+
+  document.getElementById('openControlTopBtn').addEventListener('click', () => openDrawer());
+  document.getElementById('closeDrawerBtn').addEventListener('click', dismissDrawer);
+  drawerOverlay.addEventListener('click', (e) => {
+    if (e.target === drawerOverlay) dismissDrawer();
+  });
+
+  document.querySelectorAll('[data-drawer-widget]').forEach(row => {
+    row.addEventListener('click', () => {
+      const widgetName = row.dataset.drawerWidget;
+      selectWidget(widgetName);
+      showToast(`Selected: ${widgetName}`);
+    });
+  });
+
+  /* ---------------------------------------------------------
+     2. ANIMATED DEEP RESEARCH, IMAGE SCAN & AUDIO SPECTRUM
+     --------------------------------------------------------- */
+  function togglePlusMenu() {
+    isPlusMenuOpen = !isPlusMenuOpen;
+    const popover = document.getElementById('plusMenuPopover');
+    const plusBtn = document.getElementById('plusToggleBtn');
+    popover.classList.toggle('visible', isPlusMenuOpen);
+    plusBtn.classList.toggle('open', isPlusMenuOpen);
+  }
+
+  document.getElementById('plusToggleBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    togglePlusMenu();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.plus-wrap') && isPlusMenuOpen) {
+      togglePlusMenu();
+    }
+  });
+
+  // 1) Animated Deep Research Card (Dual-Ring Radar + Step Pills + Progress Bar)
+  function triggerDeepResearchAnimation() {
+    if (isPlusMenuOpen) togglePlusMenu();
+    const query = promptInput.value.trim() || 'Architecture of Abu Simbel & Solar Alignment';
+    promptInput.value = '';
+
+    const card = document.createElement('div');
+    card.className = 'anim-card';
+    card.innerHTML = `
+      <div class="anim-head">
+        <span class="anim-badge"><span class="radar-rings"></span> Deep Research</span>
+        <span class="anim-pct">18%</span>
+      </div>
+      <div class="research-steps">
+        <span class="step-pill active" data-step="1">1. Indexing</span>
+        <span class="step-pill" data-step="2">2. Cross-Referencing</span>
+        <span class="step-pill" data-step="3">3. Synthesizing</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:18%;"></div></div>
+      <div class="anim-desc">Scanning royal archives for <strong>"${query}"</strong>...</div>
+    `;
+    chatFeed.appendChild(card);
+    scrollChatToBottom();
+
+    const fill = card.querySelector('.progress-fill');
+    const pct = card.querySelector('.anim-pct');
+    const desc = card.querySelector('.anim-desc');
+    const radar = card.querySelector('.radar-rings');
+    const steps = card.querySelectorAll('.step-pill');
+
+    setTimeout(() => {
+      fill.style.width = '64%';
+      pct.textContent = '64%';
+      steps.forEach(s => s.classList.toggle('active', s.dataset.step === '2'));
+      desc.textContent = 'Cross-referencing archaeological records & temple inscriptions...';
+      scrollChatToBottom();
+    }, 650);
+
+    setTimeout(() => {
+      fill.style.width = '100%';
+      pct.textContent = 'Complete ✓';
+      steps.forEach(s => s.classList.add('active'));
+      radar.classList.add('done');
+      desc.innerHTML = `<strong>Deep Research Complete:</strong> Compiled verified insights for <em>"${query}"</em>.`;
+      scrollChatToBottom();
+    }, 1500);
+  }
+
+  // 2) Animated Image Analysis Card (Horizontal & Vertical Sweeping Golden Laser)
+  function triggerImageAnalysisUpload() {
+    if (isPlusMenuOpen) togglePlusMenu();
+    imageFileInput.click();
+  }
+
+  imageFileInput.addEventListener('change', () => {
+    const file = imageFileInput.files && imageFileInput.files[0];
+    if (!file) return;
+
+    const userBubble = document.createElement('div');
+    userBubble.className = 'msg-user';
+    userBubble.textContent = `Image uploaded: ${file.name}`;
+    chatFeed.appendChild(userBubble);
+
+    const previewUrl = URL.createObjectURL(file);
+    const card = document.createElement('div');
+    card.className = 'anim-card';
+    card.innerHTML = `
+      <div class="anim-head">
+        <span class="anim-badge"><span class="radar-rings"></span> Visual Laser Scan</span>
+        <span class="anim-pct">24%</span>
+      </div>
+      <div class="image-scan-box">
+        <div class="image-scan-thumb">
+          <img src="${previewUrl}" alt="Uploaded preview">
+          <div class="scan-laser-h"></div>
+          <div class="scan-laser-v"></div>
+        </div>
+        <span style="font-size:11.5px;color:#ffe3b0;font-weight:600;line-height:1.4;">
+          Scanning glyphs, contours, and visual details in <strong>${file.name}</strong>...
+        </span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:24%;"></div></div>
+      <div class="anim-desc">Extracting visual features and optical patterns...</div>
+    `;
+    chatFeed.appendChild(card);
+    scrollChatToBottom();
+
+    const fill = card.querySelector('.progress-fill');
+    const pct = card.querySelector('.anim-pct');
+    const desc = card.querySelector('.anim-desc');
+    const radar = card.querySelector('.radar-rings');
+    const laserH = card.querySelector('.scan-laser-h');
+    const laserV = card.querySelector('.scan-laser-v');
+
+    setTimeout(() => {
+      fill.style.width = '76%';
+      pct.textContent = '76%';
+      desc.textContent = 'Mapping visual structures and historical symbolism...';
+      scrollChatToBottom();
+    }, 650);
+
+    setTimeout(() => {
+      fill.style.width = '100%';
+      pct.textContent = 'Analyzed ✓';
+      laserH.style.display = 'none';
+      laserV.style.display = 'none';
+      radar.classList.add('done');
+      desc.innerHTML = `<strong>Image Analysis Complete (${file.name}):</strong> Visual scan finished. Ask any question about this image.`;
+      scrollChatToBottom();
+    }, 1550);
+
+    imageFileInput.value = '';
+  });
+
+  // 3) Animated Audio Spectrum Analysis Card (Oscillating Golden Frequency Bars)
+  function triggerAudioAnalysisUpload() {
+    if (isPlusMenuOpen) togglePlusMenu();
+    audioFileInput.click();
+  }
+
+  audioFileInput.addEventListener('change', () => {
+    const file = audioFileInput.files && audioFileInput.files[0];
+    if (!file) return;
+
+    const barsHtml = Array.from({ length: 18 }, () => '<span class="spec-bar"></span>').join('');
+    const card = document.createElement('div');
+    card.className = 'anim-card';
+    card.innerHTML = `
+      <div class="anim-head">
+        <span class="anim-badge"><span class="radar-rings"></span> Audio Spectrum Analysis</span>
+        <span class="anim-pct">30%</span>
+      </div>
+      <div class="audio-spectrum">${barsHtml}</div>
+      <div class="progress-track"><div class="progress-fill" style="width:30%;"></div></div>
+      <div class="anim-desc">Analyzing acoustic frequencies in <strong>${file.name}</strong>...</div>
+    `;
+    chatFeed.appendChild(card);
+    scrollChatToBottom();
+
+    const fill = card.querySelector('.progress-fill');
+    const pct = card.querySelector('.anim-pct');
+    const desc = card.querySelector('.anim-desc');
+    const radar = card.querySelector('.radar-rings');
+    const spec = card.querySelector('.audio-spectrum');
+
+    setTimeout(() => {
+      fill.style.width = '78%';
+      pct.textContent = '78%';
+      desc.textContent = 'Transcribing vocal cadence and harmonic peaks...';
+      scrollChatToBottom();
+    }, 650);
+
+    setTimeout(() => {
+      fill.style.width = '100%';
+      pct.textContent = 'Complete ✓';
+      spec.classList.add('settled');
+      radar.classList.add('done');
+      desc.innerHTML = `<strong>Audio Analysis Complete (${file.name}):</strong> Waveform decoded and ready for your prompt.`;
+      scrollChatToBottom();
+    }, 1550);
+
+    audioFileInput.value = '';
+  });
+
+  document.getElementById('popDeepResearchBtn').addEventListener('click', triggerDeepResearchAnimation);
+  document.getElementById('barDeepResearchBtn').addEventListener('click', triggerDeepResearchAnimation);
+  document.getElementById('popImageAnalysisBtn').addEventListener('click', triggerImageAnalysisUpload);
+  document.getElementById('barImageAnalysisBtn').addEventListener('click', triggerImageAnalysisUpload);
+  document.getElementById('popAudioAnalysisBtn').addEventListener('click', triggerAudioAnalysisUpload);
+
+  /* ---------------------------------------------------------
+     3. CHAT INPUT, MIC & CIRCULAR 5-BAR VOICE CALL BUTTON
+     --------------------------------------------------------- */
+  function sendPrompt() {
+    const text = promptInput.value.trim();
+    if (!text) return;
+
+    const userBubble = document.createElement('div');
+    userBubble.className = 'msg-user';
+    userBubble.textContent = text;
+    chatFeed.appendChild(userBubble);
+    promptInput.value = '';
+    scrollChatToBottom();
+
+    setTimeout(() => {
+      const aiBubble = document.createElement('div');
+      aiBubble.className = 'msg-ai';
+      aiBubble.textContent = `Ask Ramses received: "${text}"`;
+      chatFeed.appendChild(aiBubble);
+      scrollChatToBottom();
+    }, 350);
+  }
+
+  document.getElementById('sendBtn').addEventListener('click', sendPrompt);
+  promptInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') sendPrompt();
+  });
+
+  document.getElementById('micBtn').addEventListener('click', (e) => {
+    const active = e.currentTarget.classList.toggle('recording');
+    showToast(active ? 'Listening...' : 'Microphone paused');
+  });
+
+  function toggleVoiceCall(force) {
+    isVoiceCallActive = typeof force === 'boolean' ? force : !isVoiceCallActive;
+    voiceWaveBtn.classList.toggle('voice-active', isVoiceCallActive);
+    voiceWaveBtn.setAttribute('aria-pressed', String(isVoiceCallActive));
+    voiceCallHud.classList.toggle('active', isVoiceCallActive);
+    showToast(isVoiceCallActive ? 'Live Voice Call Active' : 'Live Voice Call Ended');
+  }
+
+  voiceWaveBtn.addEventListener('click', () => toggleVoiceCall());
+  document.getElementById('endVoiceHudBtn').addEventListener('click', () => toggleVoiceCall(false));
+
+  document.getElementById('fullscreenBtn').addEventListener('click', async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (_) {
+      showToast('Fullscreen unavailable in this frame');
+    }
+  });
+
+  /* ---------------------------------------------------------
+     4. MAIN & DRAWER STARRY GOLD CANVASES
+     --------------------------------------------------------- */
+  const mainCanvas = document.getElementById('mainBgCanvas');
+  const mainCtx = mainCanvas.getContext('2d');
+  let mainStars = [];
+
+  function resizeMainCanvas() {
+    const rect = appStage.getBoundingClientRect();
+    mainCanvas.width = rect.width || window.innerWidth;
+    mainCanvas.height = rect.height || window.innerHeight;
+    mainStars = Array.from({ length: 125 }, () => ({
+      x: Math.random() * mainCanvas.width,
+      y: Math.random() * mainCanvas.height,
+      r: Math.random() * 1.4 + 0.3,
+      a: Math.random() * 0.38 + 0.08
+    }));
+  }
+
+  function drawMainBg() {
+    mainCtx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
+    mainStars.forEach(s => {
+      mainCtx.fillStyle = `rgba(255, 228, 193, ${s.a})`;
+      mainCtx.beginPath();
+      mainCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      mainCtx.fill();
+    });
+    requestAnimationFrame(drawMainBg);
+  }
+
+  const drawerCanvas = document.getElementById('drawerBgCanvas');
+  const drawerCtx = drawerCanvas.getContext('2d');
+  let drawerStars = [];
+
+  function resizeDrawerCanvas() {
+    const rect = drawerPanel.getBoundingClientRect();
+    drawerCanvas.width = rect.width || 340;
+    drawerCanvas.height = rect.height || window.innerHeight;
+    drawerStars = Array.from({ length: 140 }, () => ({
+      x: Math.random() * drawerCanvas.width,
+      y: Math.random() * drawerCanvas.height,
+      r: Math.random() * 1.6 + 0.3,
+      a: Math.random() * 0.45 + 0.1
+    }));
+  }
+
+  function drawDrawerBg() {
+    drawerCtx.clearRect(0, 0, drawerCanvas.width, drawerCanvas.height);
+    const grad = drawerCtx.createRadialGradient(
+      drawerCanvas.width * 0.35, drawerCanvas.height * 0.38, 0,
+      drawerCanvas.width * 0.35, drawerCanvas.height * 0.38, drawerCanvas.width * 0.8
+    );
+    grad.addColorStop(0, 'rgba(130, 62, 120, 0.18)');
+    grad.addColorStop(1, 'transparent');
+    drawerCtx.fillStyle = grad;
+    drawerCtx.fillRect(0, 0, drawerCanvas.width, drawerCanvas.height);
+
+    drawerStars.forEach(s => {
+      drawerCtx.fillStyle = `rgba(255, 228, 193, ${s.a})`;
+      drawerCtx.beginPath();
+      drawerCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      drawerCtx.fill();
+    });
+    requestAnimationFrame(drawDrawerBg);
+  }
+
+  window.addEventListener('load', () => {
+    resizeMainCanvas();
+    resizeDrawerCanvas();
+    requestAnimationFrame(drawMainBg);
+    requestAnimationFrame(drawDrawerBg);
+  });
+
+  window.addEventListener('resize', () => {
+    resizeMainCanvas();
+    resizeDrawerCanvas();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,4247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d071b">
+<title>Alpha Go — Royal Liquid Glass AI Companion</title>
+<link rel="icon" type="image/jpeg" href="web-assets/images/alpha_go_logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<style>
+/* =========================================================
+   1. DESIGN TOKENS — ROYAL COSMIC PURPLE & METALLIC GOLD
+   ========================================================= */
+:root {
+  --bg-outer: #0d071b;
+  --bg-cosmic: linear-gradient(180deg, #2f1742 0%, #211033 52%, #150924 100%);
+  --glass-surface: linear-gradient(135deg, rgba(102, 54, 114, 0.44) 0%, rgba(42, 20, 62, 0.68) 100%);
+  --glass-drawer: linear-gradient(180deg, #331845 0%, #241036 52%, #170a26 100%);
+  --glass-pill: linear-gradient(145deg, rgba(108, 58, 120, 0.52) 0%, rgba(45, 22, 66, 0.78) 100%);
+
+  --gold-primary: #ffd18a;
+  --gold-light: #fff8e7;
+  --gold-soft: #ffe3b0;
+  --gold-deep: #e6b05c;
+  --gold-border: rgba(255, 209, 138, 0.72);
+  --gold-border-strong: rgba(255, 209, 138, 0.94);
+  --cyan-accent: #00e5ff;
+  --emerald: #34d399;
+  --rose: #fb7185;
+
+  --text-primary: #fff6e5;
+  --text-muted: rgba(255, 227, 176, 0.78);
+  --font-ui: 'Cairo', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --rail-width: 56px;
+  --radius-shell: clamp(18px, 1.5vw, 26px);
+  --radius-panel: clamp(16px, 1.3vw, 22px);
+  --glass-blur: 24px;
+}
+
+/* =========================================================
+   2. RESET & FULL-VIEWPORT DESKTOP STAGE
+   ========================================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-outer);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+.viewport-frame {
+  width: 100%;
+  height: 100dvh;
+  padding: clamp(6px, 0.75vw, 12px);
+  background: radial-gradient(circle at 50% 0%, #281340 0%, #0d071b 80%);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.app-stage {
+  width: 100%;
+  max-width: 1680px;
+  height: 100%;
+  position: relative;
+  border-radius: var(--radius-shell);
+  border: 2px solid var(--gold-border);
+  background: var(--bg-cosmic);
+  box-shadow:
+    0 25px 60px rgba(0, 0, 0, 0.85),
+    0 0 28px rgba(255, 209, 138, 0.22),
+    inset 0 1px 0 rgba(255, 248, 231, 0.28);
+  display: grid;
+  grid-template-rows: clamp(54px, 5.8vh, 64px) minmax(0, 1fr);
+  gap: clamp(8px, 0.85vw, 12px);
+  padding: clamp(8px, 0.9vw, 12px) clamp(26px, 2.4vw, 34px);
+  overflow: hidden;
+}
+
+#mainBgCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Vertical Egyptian Hieroglyphic Side Pillars */
+.hiero-pillar {
+  position: absolute;
+  top: 72px;
+  bottom: 84px;
+  width: 22px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, transparent, rgba(255, 209, 138, 0.06) 20%, rgba(255, 209, 138, 0.09) 80%, transparent);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  font-family: "Segoe UI Historic", "Noto Sans Egyptian Hieroglyphs", serif;
+  font-size: 10.5px;
+  line-height: 1.05;
+  color: rgba(255, 209, 138, 0.45);
+  text-shadow: 0 0 8px rgba(255, 209, 138, 0.35);
+  user-select: none;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.hiero-pillar.left {
+  left: 5px;
+  border-right: 1px solid rgba(255, 209, 138, 0.25);
+}
+
+.hiero-pillar.right {
+  right: 5px;
+  border-left: 1px solid rgba(255, 209, 138, 0.25);
+}
+
+/* =========================================================
+   3. LIQUID GLASS & METALLIC GOLD REFLECTIONS
+   ========================================================= */
+.liquid-glass {
+  background: var(--glass-surface);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  border: 1.5px solid var(--gold-border);
+  box-shadow:
+    0 12px 36px rgba(20, 8, 34, 0.58),
+    0 0 18px rgba(255, 209, 138, 0.16),
+    inset 0 2px 3px rgba(255, 246, 224, 0.48),
+    inset 1.5px 0 2px rgba(255, 234, 195, 0.28),
+    inset 0 -1.5px 3px rgba(255, 209, 138, 0.32);
+  position: relative;
+}
+
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(255, 250, 235, 0.92), transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.gold-text-reflection {
+  background: linear-gradient(115deg, #ffd18a 0%, #ffd18a 38%, #fff8e7 50%, #ffd18a 62%, #e6b05c 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 4px rgba(255, 209, 138, 0.28));
+}
+
+/* =========================================================
+   4. DESKTOP TOP BAR & MOBILE GOLD ARCH HEADER
+   ========================================================= */
+.topbar {
+  position: relative;
+  z-index: 20;
+  border-radius: 20px;
+  padding: 0 clamp(14px, 1.4vw, 22px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  direction: ltr;
+  background: linear-gradient(180deg, rgba(75, 56, 34, 0.74) 0%, rgba(43, 29, 36, 0.84) 100%);
+  border: 1.5px solid var(--gold-border);
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.45),
+    inset 0 1.5px 10px rgba(255, 232, 185, 0.28);
+}
+
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1.4px solid var(--gold-border-strong);
+  box-shadow: 0 0 12px rgba(255, 209, 138, 0.32);
+}
+
+.brand-title {
+  font-size: clamp(20px, 1.6vw, 24px);
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  white-space: nowrap;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.gold-circle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(36, 22, 56, 0.85);
+  border: 1.5px solid var(--gold-border);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.45),
+    inset 0 1.5px 1.5px rgba(255, 245, 220, 0.4);
+  color: var(--gold-primary);
+  display: grid;
+  place-items: center;
+  flex: none;
+  position: relative;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gold-circle-btn:hover {
+  transform: scale(1.06);
+  border-color: var(--gold-border-strong);
+  box-shadow: 0 0 16px rgba(255, 209, 138, 0.38);
+}
+
+.gold-circle-btn:active {
+  transform: scale(0.95);
+}
+
+.key-dot-indicator {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--emerald);
+  border: 1.5px solid #1b0e2e;
+  display: none;
+}
+
+.key-dot-indicator.active {
+  display: block;
+}
+
+.desktop-lang-pill {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 99px;
+  background: rgba(36, 22, 56, 0.88);
+  border: 1.4px solid var(--gold-border);
+  color: var(--gold-primary);
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mobile-top-arch {
+  display: none;
+}
+
+/* =========================================================
+   5. 3-COLUMN DESKTOP WORKSPACE
+   ========================================================= */
+.workspace {
+  position: relative;
+  z-index: 10;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  direction: ltr;
+  display: grid;
+  grid-template-columns: var(--rail-width) minmax(0, 1.05fr) minmax(350px, 1.08fr);
+  grid-template-rows: minmax(0, 1fr) clamp(64px, 7.2vh, 76px);
+  gap: clamp(8px, 0.85vw, 12px);
+}
+
+/* =========================================================
+   6. LEFT COLUMN: FINGER-THIN CONTROL CENTER RAIL (56px)
+   ========================================================= */
+.slim-rail {
+  grid-column: 1;
+  grid-row: 1;
+  width: var(--rail-width);
+  min-height: 0;
+  border-radius: 99px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.slim-rail:hover {
+  border-color: var(--gold-border-strong);
+  box-shadow:
+    0 12px 36px rgba(20, 8, 34, 0.68),
+    0 0 24px rgba(255, 209, 138, 0.32),
+    inset 0 2px 3px rgba(255, 246, 224, 0.55);
+}
+
+.rail-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+}
+
+.rail-orb {
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(73, 48, 95, 0.85), rgba(43, 25, 72, 0.95));
+  border: 1.4px solid rgba(255, 209, 138, 0.68);
+  color: var(--gold-primary);
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 1.5px rgba(255, 248, 231, 0.35);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rail-orb:hover {
+  transform: scale(1.08);
+  border-color: var(--gold-light);
+  box-shadow: 0 0 16px rgba(255, 209, 138, 0.45);
+}
+
+.rail-orb.active,
+.drawer-icon-orb.active {
+  border: 1.8px solid var(--gold-light);
+  background:
+    radial-gradient(ellipse at 72% 20%, rgba(255, 255, 255, 0.36), transparent 32%),
+    linear-gradient(145deg, #6e3b88 0%, #381b56 55%, #1d0c33 100%);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 252, 240, 0.65),
+    0 0 18px rgba(255, 209, 138, 0.52);
+}
+
+.rail-orb.active::after,
+.drawer-icon-orb.active::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  width: 9px;
+  height: 12px;
+  border-radius: 65% 35% 60% 40%;
+  transform: rotate(32deg);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.16) 60%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+
+/* =========================================================
+   7. EXPANDED ROYAL PURPLE & GOLD CONTROL CENTER DRAWER
+   ========================================================= */
+.drawer-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  z-index: 45;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s ease-in-out;
+}
+
+.drawer-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.drawer-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(86%, 348px);
+  border-radius: 0 40px 40px 0;
+  background: var(--glass-drawer);
+  border-right: 2.2px solid var(--gold-primary);
+  border-top: 2.2px solid var(--gold-primary);
+  border-bottom: 2.2px solid var(--gold-primary);
+  box-shadow:
+    0 0 36px rgba(255, 209, 138, 0.38),
+    14px 0 34px rgba(0, 0, 0, 0.82),
+    inset -2px 0 12px rgba(255, 209, 138, 0.24);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-105%);
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drawer-overlay.open .drawer-panel {
+  transform: translateX(0);
+}
+
+#drawerBgCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.drawer-inner {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 18px 16px;
+  overflow: hidden;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 209, 138, 0.35);
+}
+
+.drawer-header h2 {
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.drawer-close-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #452157;
+  border: 1.6px solid rgba(255, 209, 138, 0.85);
+  color: var(--gold-primary);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 14px rgba(255, 209, 138, 0.3), inset 0 1.5px 1.5px rgba(255, 245, 220, 0.45);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.drawer-close-circle:hover {
+  background: #572a6e;
+  transform: scale(1.05);
+}
+
+.drawer-menu-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 4px;
+}
+
+.drawer-menu-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.drawer-menu-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 209, 138, 0.35);
+  border-radius: 99px;
+}
+
+.drawer-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: inherit;
+  padding: 3px 0;
+}
+
+.drawer-icon-orb {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #49305f, #2b1948);
+  border: 1.5px solid rgba(255, 209, 138, 0.82);
+  color: var(--gold-primary);
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  box-shadow: 0 0 14px rgba(255, 209, 138, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.drawer-row:hover .drawer-icon-orb {
+  transform: scale(1.06);
+  box-shadow: 0 0 18px rgba(255, 209, 138, 0.42);
+}
+
+.drawer-row-label {
+  flex: 1;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--gold-soft);
+  transition: color 0.2s ease;
+}
+
+.drawer-row:hover .drawer-row-label {
+  color: var(--gold-primary);
+}
+
+.drawer-pill-switch {
+  display: inline-flex;
+  align-items: center;
+  background: #241238;
+  border: 1.4px solid rgba(255, 209, 138, 0.8);
+  border-radius: 99px;
+  padding: 2px;
+  direction: ltr;
+  gap: 2px;
+}
+
+.drawer-pill-switch span {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 99px;
+  color: var(--gold-primary);
+  transition: all 0.2s ease;
+}
+
+.drawer-pill-switch span.active {
+  background: linear-gradient(90deg, #ffd18a, #fff8e7);
+  color: #1a0c33;
+}
+
+.drawer-status-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 209, 138, 0.5);
+  background: #241238;
+  color: var(--gold-primary);
+}
+
+.drawer-status-badge.on {
+  background: rgba(255, 209, 138, 0.22);
+  border-color: var(--gold-primary);
+}
+
+.drawer-control-box {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: rgba(42, 20, 62, 0.72);
+  border: 1.4px solid rgba(255, 209, 138, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-control-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--gold-primary);
+}
+
+.drawer-control-desc {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.drawer-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.drawer-chip {
+  padding: 5px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-primary);
+  background: rgba(73, 48, 95, 0.75);
+  border: 1px solid rgba(255, 209, 138, 0.55);
+  transition: all 0.2s ease;
+}
+
+.drawer-chip:hover,
+.drawer-chip.selected {
+  background: linear-gradient(90deg, #ffd18a, #ffe3b0);
+  color: #1a0c33;
+  border-color: var(--gold-light);
+}
+
+/* =========================================================
+   8. CENTER COLUMN: FRAMELESS 3D STAGE + ALPHA GO EXPLORER
+   ========================================================= */
+.stage-3d-area {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage-3d-area::after {
+  content: "";
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 74%;
+  height: 18%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 209, 138, 0.18) 0%, rgba(138, 72, 168, 0.08) 48%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#glb-canvas-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  z-index: 1;
+}
+
+/* Interactive Alpha Go Character Layer inside Frameless 3D Stage */
+.explorer-stage-overlay {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  padding: 12px;
+}
+
+.explorer-aura {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: min(78%, 470px);
+  max-height: 92%;
+  aspect-ratio: 1 / 1.12;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: explorerIdleFloat 4.2s ease-in-out infinite;
+}
+
+.explorer-aura.speaking {
+  animation: explorerSpeakPulse 0.72s ease-in-out infinite;
+}
+
+.explorer-aura.excited {
+  animation: explorerJump 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.explorer-aura::before {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 209, 138, 0.28) 0%, rgba(164, 92, 204, 0.14) 55%, transparent 75%);
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.explorer-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 18px rgba(255, 209, 138, 0.28));
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+.explorer-aura.speaking .explorer-img {
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 28px rgba(255, 209, 138, 0.65));
+}
+
+.explorer-speech-chip {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 13px;
+  border-radius: 99px;
+  background: rgba(34, 16, 54, 0.85);
+  border: 1px solid rgba(255, 209, 138, 0.65);
+  color: var(--gold-soft);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.explorer-speech-chip.visible {
+  opacity: 1;
+}
+
+@keyframes explorerIdleFloat {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-9px) scale(1.015); }
+}
+
+@keyframes explorerSpeakPulse {
+  0%, 100% { transform: translateY(-3px) scale(1.02) rotate(-0.8deg); }
+  50% { transform: translateY(-10px) scale(1.055) rotate(0.8deg); }
+}
+
+@keyframes explorerJump {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-22px) scale(1.07) rotate(-3deg); }
+  70% { transform: translateY(2px) scale(0.98) rotate(2deg); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* Floating Voice Call Status Pill inside 3D Stage */
+.voice-call-hud {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 16px);
+  padding: 8px 15px;
+  border-radius: 99px;
+  background: rgba(34, 16, 54, 0.92);
+  border: 1.5px solid var(--gold-primary);
+  box-shadow: 0 12px 32px rgba(10, 4, 20, 0.82), 0 0 22px rgba(255, 209, 138, 0.35);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  display: none;
+  align-items: center;
+  gap: 10px;
+  z-index: 16;
+  white-space: nowrap;
+}
+
+.voice-call-hud.active {
+  display: flex;
+}
+
+.hud-eq {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 16px;
+}
+
+.hud-eq span {
+  display: block;
+  width: 2.5px;
+  border-radius: 3px;
+  background: var(--gold-primary);
+  animation: hudWave 0.82s ease-in-out infinite;
+}
+
+.hud-eq span:nth-child(1) { height: 6px; animation-delay: 0s; }
+.hud-eq span:nth-child(2) { height: 12px; animation-delay: 0.14s; }
+.hud-eq span:nth-child(3) { height: 16px; animation-delay: 0.28s; }
+.hud-eq span:nth-child(4) { height: 12px; animation-delay: 0.42s; }
+.hud-eq span:nth-child(5) { height: 6px; animation-delay: 0.56s; }
+
+@keyframes hudWave {
+  0%, 100% { transform: scaleY(0.5); opacity: 0.65; }
+  50% { transform: scaleY(1.2); opacity: 1; }
+}
+
+.hud-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-light);
+}
+
+.hud-end-btn {
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffb4b4;
+  background: rgba(255, 75, 75, 0.2);
+  border: 1px solid rgba(255, 110, 110, 0.5);
+}
+
+/* =========================================================
+   9. RIGHT COLUMN: MULTI-MODE ALPHA GO PANEL
+   ========================================================= */
+.chat-panel {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius-panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.chat-header {
+  padding: 11px 15px;
+  border-bottom: 1px solid rgba(255, 209, 138, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: none;
+  background: rgba(34, 16, 54, 0.45);
+}
+
+.chat-header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffd18a;
+  box-shadow: 0 0 10px #ffd18a;
+}
+
+.desktop-tab-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.desktop-tab-btn {
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-soft);
+  border: 1px solid rgba(255, 209, 138, 0.28);
+  background: rgba(36, 20, 58, 0.65);
+  transition: all 0.2s ease;
+}
+
+.desktop-tab-btn.active {
+  background: linear-gradient(90deg, #ffd18a, #ffe3b0);
+  color: #1a0c33;
+  border-color: var(--gold-light);
+}
+
+.chat-scroll-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chat-scroll-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+.chat-scroll-body::-webkit-scrollbar-track {
+  background: rgba(33, 17, 61, 0.25);
+}
+
+.chat-scroll-body::-webkit-scrollbar-thumb {
+  background: rgba(255, 209, 138, 0.4);
+  border-radius: 99px;
+}
+
+.tab-section {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.tab-section.active {
+  display: flex;
+}
+
+.welcome-banner {
+  border-radius: 18px;
+  padding: 13px 15px;
+  background: linear-gradient(145deg, rgba(82, 41, 102, 0.45), rgba(34, 15, 52, 0.68));
+  border: 1.3px solid rgba(255, 209, 138, 0.55);
+  box-shadow: 0 8px 24px rgba(15, 6, 28, 0.4);
+}
+
+.welcome-banner h3 {
+  font-size: 15px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.welcome-banner p {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.quick-prompts-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.quick-prompt-chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: rgba(65, 34, 88, 0.72);
+  border: 1px solid rgba(255, 209, 138, 0.45);
+  color: var(--gold-soft);
+  transition: all 0.2s ease;
+}
+
+.quick-prompt-chip:hover {
+  background: rgba(255, 209, 138, 0.2);
+  border-color: var(--gold-primary);
+}
+
+.chat-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.msg-user {
+  align-self: flex-end;
+  background: rgba(62, 35, 98, 0.92);
+  border: 1.2px solid rgba(255, 209, 138, 0.42);
+  color: #fff3d6;
+  font-size: 13px;
+  padding: 9px 13px;
+  border-radius: 16px 16px 4px 16px;
+  max-width: 85%;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
+  animation: fadeUp 0.24s ease;
+  white-space: pre-wrap;
+}
+
+.msg-ai {
+  align-self: flex-start;
+  background: rgba(34, 18, 56, 0.95);
+  border: 1.2px solid rgba(255, 209, 138, 0.55);
+  color: var(--gold-primary);
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: 16px 16px 16px 4px;
+  max-width: 90%;
+  line-height: 1.55;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+  animation: fadeUp 0.24s ease;
+  white-space: pre-wrap;
+}
+
+.msg-ai-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 209, 138, 0.2);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.msg-speak-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 209, 138, 0.45);
+  background: rgba(75, 42, 102, 0.65);
+  color: var(--gold-primary);
+  font-weight: 700;
+  font-size: 11px;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================================
+   10. RICH ANIMATED CARDS (DEEP RESEARCH, IMAGE SCAN, AUDIO SPECTRUM)
+   ========================================================= */
+.anim-card {
+  align-self: flex-start;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(68, 32, 92, 0.88), rgba(24, 10, 40, 0.96));
+  border: 1.5px solid var(--gold-primary);
+  box-shadow: 0 10px 26px rgba(14, 5, 26, 0.72), 0 0 20px rgba(255, 209, 138, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  animation: fadeUp 0.28s ease;
+}
+
+.anim-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-primary);
+}
+
+.anim-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.radar-rings {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+}
+
+.radar-rings::before,
+.radar-rings::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+
+.radar-rings::before {
+  inset: 0;
+  border-top-color: var(--gold-primary);
+  border-right-color: rgba(255, 209, 138, 0.35);
+  animation: spinCW 0.9s linear infinite;
+}
+
+.radar-rings::after {
+  inset: 4px;
+  border-bottom-color: var(--gold-light);
+  border-left-color: rgba(255, 248, 231, 0.35);
+  animation: spinCCW 0.65s linear infinite;
+}
+
+.radar-rings.done::before,
+.radar-rings.done::after {
+  animation: none;
+  border-color: var(--gold-primary);
+}
+
+@keyframes spinCW { to { transform: rotate(360deg); } }
+@keyframes spinCCW { to { transform: rotate(-360deg); } }
+
+.research-steps {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.step-pill {
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: rgba(26, 12, 44, 0.72);
+  border: 1px solid rgba(255, 209, 138, 0.25);
+  transition: all 0.3s ease;
+}
+
+.step-pill.active {
+  color: #1a0c33;
+  background: linear-gradient(90deg, #ffd18a, #ffe3b0);
+  border-color: var(--gold-light);
+  box-shadow: 0 0 12px rgba(255, 209, 138, 0.45);
+}
+
+.image-scan-box {
+  position: relative;
+  height: 76px;
+  border-radius: 13px;
+  background: rgba(18, 8, 32, 0.85);
+  border: 1px solid rgba(255, 209, 138, 0.4);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 10px;
+}
+
+.image-scan-thumb {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.3px solid var(--gold-primary);
+  flex: none;
+}
+
+.image-scan-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scan-laser-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, transparent, #fff8e7, #ffd18a, transparent);
+  box-shadow: 0 0 12px #ffd18a, 0 0 20px #fff8e7;
+  animation: sweepVertical 1.35s ease-in-out infinite;
+}
+
+.scan-laser-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, transparent, #fff8e7, #ffd18a, transparent);
+  box-shadow: 0 0 10px #ffd18a;
+  animation: sweepHorizontal 1.75s ease-in-out infinite;
+}
+
+@keyframes sweepVertical {
+  0%, 100% { top: 4%; }
+  50% { top: 92%; }
+}
+
+@keyframes sweepHorizontal {
+  0%, 100% { left: 6%; }
+  50% { left: 90%; }
+}
+
+.audio-spectrum {
+  height: 36px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(18, 8, 32, 0.82);
+  border: 1px solid rgba(255, 209, 138, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+}
+
+.spec-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #fff8e7, #ffd18a);
+  box-shadow: 0 0 8px rgba(255, 209, 138, 0.45);
+  animation: specBounce 0.75s ease-in-out infinite;
+}
+
+.spec-bar:nth-child(odd) { animation-duration: 0.62s; }
+.spec-bar:nth-child(3n) { animation-duration: 0.88s; }
+.spec-bar:nth-child(4n) { animation-delay: 0.18s; }
+.spec-bar:nth-child(5n) { animation-delay: 0.32s; }
+
+.audio-spectrum.settled .spec-bar {
+  animation: none;
+  height: 5px;
+  opacity: 0.55;
+}
+
+@keyframes specBounce {
+  0%, 100% { height: 5px; opacity: 0.55; }
+  50% { height: 24px; opacity: 1; }
+}
+
+.progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 209, 138, 0.16);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 18%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #e6b05c, #fff8e7, #ffd18a);
+  box-shadow: 0 0 10px rgba(255, 209, 138, 0.75);
+  transition: width 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.anim-desc {
+  font-size: 12px;
+  color: #fff2d6;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   11. QUIZZES, VIDEOS & LIBRARY CARDS (MATCHING APK)
+   ========================================================= */
+.apk-card {
+  border-radius: 20px;
+  background: rgba(37, 20, 62, 0.92);
+  border: 1.2px solid rgba(255, 209, 138, 0.58);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  box-shadow: 0 8px 22px rgba(10, 4, 24, 0.48);
+}
+
+.apk-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.apk-card-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--gold-primary);
+}
+
+.apk-grade-btn {
+  width: 100%;
+  min-height: 50px;
+  padding: 11px 15px;
+  border-radius: 16px;
+  background: rgba(54, 29, 86, 0.68);
+  border: 1.2px solid rgba(255, 209, 138, 0.36);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.2s ease;
+}
+
+.apk-grade-btn.selected {
+  background: linear-gradient(90deg, #ffd18a, #ffe3b0);
+  color: #1b0e2e;
+  border-color: var(--gold-light);
+}
+
+.apk-chip-scroll {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.apk-unit-chip {
+  padding: 7px 12px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(25, 13, 46, 0.85);
+  border: 1px solid rgba(255, 209, 138, 0.35);
+  color: var(--text-muted);
+}
+
+.apk-unit-chip.selected {
+  background: var(--cyan-accent);
+  color: #160926;
+  border-color: var(--cyan-accent);
+}
+
+.apk-primary-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #ffd18a, #ffe3b0);
+  color: #1a0c33;
+  font-size: 13.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 6px 16px rgba(255, 209, 138, 0.25);
+}
+
+.apk-outline-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 1.2px solid var(--gold-border);
+  color: var(--gold-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.quiz-option-btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(54, 29, 86, 0.56);
+  border: 1.3px solid rgba(255, 209, 138, 0.32);
+  color: var(--gold-soft);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quiz-option-btn.correct {
+  background: rgba(52, 211, 153, 0.16);
+  border-color: var(--emerald);
+  color: var(--emerald);
+  font-weight: 700;
+}
+
+.quiz-option-btn.wrong {
+  background: rgba(251, 113, 133, 0.16);
+  border-color: var(--rose);
+  color: var(--rose);
+  font-weight: 700;
+}
+
+.apk-grade-tabs-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.apk-grade-pill {
+  min-height: 42px;
+  padding: 6px 8px;
+  border-radius: 13px;
+  background: rgba(37, 20, 62, 0.9);
+  border: 1px solid rgba(255, 209, 138, 0.36);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.apk-grade-pill.selected {
+  background: linear-gradient(90deg, #ffd18a, #ffe3b0);
+  color: #1a0c33;
+  border-color: var(--gold-light);
+}
+
+.video-row-card, .book-row-card {
+  border-radius: 16px;
+  background: rgba(37, 20, 62, 0.9);
+  border: 1px solid rgba(255, 209, 138, 0.45);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.video-row-card:hover, .book-row-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--gold-primary);
+}
+
+.video-thumb-box {
+  width: 76px;
+  height: 56px;
+  border-radius: 12px;
+  background: #140826;
+  border: 1px solid rgba(255, 209, 138, 0.55);
+  display: grid;
+  place-items: center;
+  color: var(--gold-primary);
+  flex: none;
+}
+
+.book-icon-box {
+  width: 48px;
+  height: 58px;
+  border-radius: 12px;
+  background: linear-gradient(155deg, rgba(255, 209, 138, 0.22), rgba(36, 16, 56, 0.9));
+  border: 1.2px solid rgba(255, 209, 138, 0.65);
+  display: grid;
+  place-items: center;
+  color: var(--gold-primary);
+  flex: none;
+}
+
+.badge-cyan {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(0, 229, 255, 0.16);
+  color: var(--cyan-accent);
+}
+
+.badge-gold {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(255, 209, 138, 0.18);
+  color: var(--gold-soft);
+}
+
+/* =========================================================
+   12. BOTTOM FULL-WIDTH ROYAL LIQUID GLASS COMPOSER BAR
+   ========================================================= */
+.bottom-bar {
+  grid-column: 1 / 4;
+  grid-row: 2;
+  min-width: 0;
+  width: 100%;
+  direction: ltr;
+  border-radius: 99px;
+  background: var(--glass-pill);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1.8px solid var(--gold-border-strong);
+  box-shadow:
+    0 12px 32px rgba(20, 8, 34, 0.65),
+    0 0 22px rgba(255, 209, 138, 0.24),
+    inset 0 2px 2.5px rgba(255, 246, 224, 0.5),
+    inset 0 -1.5px 2px rgba(255, 209, 138, 0.35);
+  padding: 0 clamp(10px, 1vw, 14px);
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 0.8vw, 10px);
+  position: relative;
+  z-index: 25;
+}
+
+.bottom-bar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(255, 252, 240, 0.92), transparent);
+  pointer-events: none;
+}
+
+.plus-wrap {
+  position: relative;
+  flex: none;
+}
+
+.btn-plus {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(184, 101, 155, 0.42), rgba(79, 36, 94, 0.78));
+  border: 1.5px solid var(--gold-border-strong);
+  box-shadow: 0 0 14px rgba(255, 209, 138, 0.32), inset 0 1px 1.5px rgba(255, 240, 210, 0.38);
+  color: var(--gold-primary);
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s ease;
+}
+
+.btn-plus:hover {
+  transform: scale(1.05);
+}
+
+.btn-plus svg {
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-plus.open svg {
+  transform: rotate(45deg);
+}
+
+.plus-popover {
+  position: absolute;
+  left: 0;
+  bottom: 52px;
+  min-width: 215px;
+  padding: 10px 12px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 35;
+  transform-origin: bottom left;
+  opacity: 0;
+  transform: translateY(10px) scale(0.92);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.plus-popover.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.plus-popover button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 8px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold-primary);
+  text-align: inherit;
+  transition: background 0.18s ease;
+}
+
+.plus-popover button:hover {
+  background: rgba(255, 209, 138, 0.14);
+}
+
+.popover-sep {
+  height: 1px;
+  background: rgba(255, 209, 138, 0.35);
+  width: 100%;
+}
+
+.bar-tool-pill {
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 99px;
+  background: rgba(86, 41, 99, 0.62);
+  border: 1.4px solid rgba(255, 209, 138, 0.72);
+  box-shadow: 0 0 12px rgba(255, 209, 138, 0.22), inset 0 1px 1px rgba(255, 240, 210, 0.3);
+  color: var(--gold-primary);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex: none;
+  transition: all 0.2s ease;
+}
+
+.bar-tool-pill:hover,
+.bar-tool-pill.active {
+  background: rgba(114, 54, 132, 0.85);
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 16px rgba(255, 209, 138, 0.36);
+}
+
+.bar-divider {
+  height: 22px;
+  width: 1px;
+  background: rgba(255, 209, 138, 0.4);
+  flex: none;
+}
+
+.composer-input {
+  flex: 1 1 80px;
+  min-width: 60px;
+  height: 40px;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold-primary);
+}
+
+.composer-input::placeholder {
+  color: rgba(255, 209, 138, 0.72);
+}
+
+.btn-send {
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #ffd18a, #ffe3b0);
+  color: #1a0c33;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.btn-send:hover {
+  transform: scale(1.04);
+  filter: brightness(1.06);
+}
+
+.btn-mic {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(86, 41, 99, 0.48);
+  border: 1.2px solid rgba(255, 209, 138, 0.62);
+  color: var(--gold-primary);
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-mic:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 12px rgba(255, 209, 138, 0.28);
+}
+
+.btn-mic.recording {
+  background: rgba(186, 62, 118, 0.75);
+  border-color: var(--gold-light);
+  color: var(--gold-light);
+  box-shadow: 0 0 18px rgba(255, 209, 138, 0.55);
+}
+
+.btn-voice-wave {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border: 1.6px solid var(--gold-border-strong);
+  background:
+    radial-gradient(ellipse at 32% 22%, rgba(255, 248, 231, 0.26), transparent 46%),
+    linear-gradient(155deg, rgba(102, 54, 114, 0.68) 0%, rgba(36, 16, 54, 0.92) 60%, rgba(21, 9, 36, 0.98) 100%);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 248, 231, 0.48),
+    inset 0 -3px 6px rgba(13, 7, 27, 0.85),
+    0 0 16px rgba(255, 209, 138, 0.32);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-voice-wave:hover {
+  transform: scale(1.06);
+  border-color: #fff8e7;
+  box-shadow: 0 0 22px rgba(255, 209, 138, 0.52);
+}
+
+.btn-voice-wave.voice-active {
+  border-color: #fff8e7;
+  background: linear-gradient(145deg, rgba(186, 104, 158, 0.68), rgba(62, 26, 82, 0.94));
+  box-shadow: 0 0 26px rgba(255, 209, 138, 0.62);
+}
+
+.btn-voice-wave.voice-active .w-bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: symmetricBarWave 0.85s ease-in-out infinite;
+}
+
+.btn-voice-wave.voice-active .w-bar-1 { animation-delay: 0s; }
+.btn-voice-wave.voice-active .w-bar-2 { animation-delay: 0.14s; }
+.btn-voice-wave.voice-active .w-bar-3 { animation-delay: 0.28s; }
+.btn-voice-wave.voice-active .w-bar-4 { animation-delay: 0.14s; }
+.btn-voice-wave.voice-active .w-bar-5 { animation-delay: 0s; }
+
+@keyframes symmetricBarWave {
+  0%, 100% { transform: scaleY(0.65); }
+  50% { transform: scaleY(1.25); }
+}
+
+.mobile-phone-icon {
+  display: none;
+}
+
+/* Mobile APK Bottom Navigation Bar (hidden on desktop) */
+.mobile-bottom-nav {
+  display: none;
+}
+
+/* =========================================================
+   13. TOAST & MODALS (API KEY / LIBRARY READER / LIVE CALL / 3D ARTIFACTS)
+   ========================================================= */
+.toast-pill {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(44, 21, 73, 0.95);
+  color: #ffe3b0;
+  border: 1px solid rgba(255, 209, 138, 0.55);
+  padding: 7px 18px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.toast-pill.show {
+  opacity: 1;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(9, 4, 18, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-card {
+  width: min(560px, 100%);
+  max-height: 88dvh;
+  border-radius: 24px;
+  background: linear-gradient(165deg, #2b1442 0%, #170a26 100%);
+  border: 1.5px solid var(--gold-border-strong);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 28px rgba(255, 209, 138, 0.28);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 209, 138, 0.28);
+}
+
+.modal-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(20, 9, 36, 0.85);
+  border: 1.3px solid rgba(255, 209, 138, 0.5);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  outline: none;
+}
+
+.modal-input:focus {
+  border-color: var(--gold-primary);
+}
+
+/* Fullscreen Live Voice Overlay (matching GeminiLiveVoiceScreen.kt) */
+.live-voice-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: linear-gradient(180deg, #1b0e2e 0%, #120922 50%, #1b0e2e 100%);
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+}
+
+.live-voice-overlay.open {
+  display: flex;
+}
+
+.live-voice-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  direction: ltr;
+}
+
+.live-status-pill {
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: rgba(37, 20, 62, 0.92);
+  border: 1px solid rgba(255, 209, 138, 0.55);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--gold-primary);
+}
+
+.live-eq-7 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+}
+
+.live-eq-7 span {
+  width: 5px;
+  height: 10px;
+  border-radius: 4px;
+  background: var(--gold-light);
+  transition: height 0.2s ease;
+}
+
+.live-eq-7.animating span {
+  animation: liveEqBounce 0.68s ease-in-out infinite;
+}
+
+.live-eq-7.animating span:nth-child(2) { animation-delay: 0.1s; }
+.live-eq-7.animating span:nth-child(3) { animation-delay: 0.2s; }
+.live-eq-7.animating span:nth-child(4) { animation-delay: 0.3s; }
+.live-eq-7.animating span:nth-child(5) { animation-delay: 0.2s; }
+.live-eq-7.animating span:nth-child(6) { animation-delay: 0.1s; }
+
+@keyframes liveEqBounce {
+  0%, 100% { height: 8px; opacity: 0.6; }
+  50% { height: 32px; opacity: 1; }
+}
+
+.live-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-top: 8px;
+}
+
+.live-end-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #e11d48;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 24px rgba(225, 29, 72, 0.55);
+}
+
+/* =========================================================
+   14. MOBILE RESPONSIVE UI (<= 900px) — MATCHES ALPHA GO APK UI
+   ========================================================= */
+@media (max-width: 900px) {
+  .viewport-frame {
+    padding: 0;
+  }
+
+  .app-stage {
+    max-width: none;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    gap: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hiero-pillar {
+    width: 14px;
+    top: 82px;
+    bottom: 72px;
+    font-size: 8.5px;
+    opacity: 0.55;
+    border: none !important;
+    background: transparent;
+  }
+
+  /* Hide Desktop Topbar & Show APK Bronze-Gold Top Arch Header */
+  .topbar {
+    display: none;
+  }
+
+  .mobile-top-arch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 25;
+    direction: ltr;
+    padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+    border-radius: 0 0 32px 32px;
+    background: linear-gradient(180deg, #4b3822 0%, #3d2c1e 60%, #2b1d24 100%);
+    border: 1.5px solid rgba(255, 209, 138, 0.78);
+    border-top: none;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    flex: none;
+  }
+
+  .mobile-top-arch::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 40px;
+    right: 40px;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, rgba(255, 245, 219, 0.75), transparent);
+  }
+
+  .mobile-top-arch::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 32px;
+    right: 32px;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, rgba(255, 209, 138, 0.92), transparent);
+  }
+
+  .mobile-arch-logo {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    object-fit: cover;
+    border: 1.5px solid rgba(255, 209, 138, 0.88);
+    box-shadow: 0 6px 20px rgba(255, 209, 138, 0.35);
+    cursor: pointer;
+  }
+
+  .mobile-top-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(36, 22, 56, 0.85);
+    border: 1.5px solid rgba(255, 209, 138, 0.72);
+    color: var(--gold-primary);
+    display: grid;
+    place-items: center;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Switch 3-column grid into Mobile APK Vertical Stack */
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+  }
+
+  .slim-rail {
+    display: none;
+  }
+
+  /* Mobile Stage behavior mirrors APK MainActivity:
+     - Home Empty: Large transparent center 3D stage
+     - Home Active Chat: Compact 185px top transparent 3D strip
+     - Other tabs (Quizzes/Videos/Library): Hidden */
+  .stage-3d-area {
+    flex: 1 1 auto;
+    min-height: 180px;
+    width: 100%;
+    transition: flex 0.28s ease, height 0.28s ease;
+  }
+
+  body.mobile-chat-active .stage-3d-area {
+    flex: 0 0 185px;
+    height: 185px;
+    min-height: 185px;
+  }
+
+  body:not(.mobile-tab-home) .stage-3d-area {
+    display: none;
+  }
+
+  /* Mobile Chat & Tab Content Area */
+  .chat-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-radius: 0;
+  }
+
+  .chat-panel::before {
+    display: none;
+  }
+
+  .chat-header {
+    display: none;
+  }
+
+  body.mobile-tab-home:not(.mobile-chat-active) .chat-panel {
+    display: none;
+  }
+
+  .chat-scroll-body {
+    padding: 10px 18px 8px;
+  }
+
+  .welcome-banner {
+    display: none;
+  }
+
+  /* Mobile APK Liquid Glass Input Bar (RamsesInputBar.kt) */
+  .bottom-bar {
+    width: calc(100% - 32px);
+    margin: 4px auto 8px;
+    height: 54px;
+    padding: 0 9px;
+    gap: 6px;
+    flex: none;
+  }
+
+  body:not(.mobile-tab-home) .bottom-bar {
+    display: none;
+  }
+
+  .bar-tool-pill,
+  .desktop-only-sep {
+    display: none !important;
+  }
+
+  .btn-send {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    justify-content: center;
+  }
+
+  .btn-send span.send-text {
+    display: none;
+  }
+
+  .btn-voice-wave {
+    width: 40px;
+    height: 40px;
+    background: rgba(86, 41, 99, 0.65);
+    border: 1.5px solid rgba(255, 209, 138, 0.8);
+  }
+
+  .desktop-wave-svg {
+    display: none;
+  }
+
+  .mobile-phone-icon {
+    display: block;
+  }
+
+  /* Show APK 4-Tab Bottom Navigation Bar on Mobile */
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    padding: 6px 10px max(8px, env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(33, 15, 48, 0.82), rgba(52, 24, 69, 0.94));
+    border-top: 1.5px solid rgba(255, 209, 138, 0.68);
+    position: relative;
+    z-index: 26;
+    flex: none;
+  }
+
+  .mob-nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 48px;
+    color: rgba(255, 209, 138, 0.85);
+  }
+
+  .mob-nav-icon-badge {
+    padding: 5px 10px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    display: grid;
+    place-items: center;
+    transition: all 0.2s ease;
+  }
+
+  .mob-nav-btn.active .mob-nav-icon-badge {
+    background: rgba(255, 209, 138, 0.16);
+    border-color: rgba(255, 209, 138, 0.55);
+    box-shadow: 0 0 12px rgba(255, 209, 138, 0.35);
+    color: var(--gold-primary);
+  }
+
+  .mob-nav-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold-primary);
+  }
+}
+</style>
+</head>
+<body class="mobile-tab-home">
+
+<div class="viewport-frame">
+  <main class="app-stage" id="appStage">
+    <!-- Starry Gold Canvas Background -->
+    <canvas id="mainBgCanvas"></canvas>
+
+    <!-- Left & Right Egyptian Hieroglyphic Side Pillars -->
+    <div class="hiero-pillar left" aria-hidden="true">
+      <span>𓅃𓇳</span><span>𓋹𓆓𓋴</span><span>𓅓𓂧𓏏</span><span>𓂀𓏤</span>
+      <span>𓀀𓁐𓏥</span><span>𓃶𓆣</span><span>𓇓𓏏𓈖</span><span>𓊹𓄤</span>
+      <span>𓅃𓂧</span><span>𓋹𓍑𓋴</span><span>𓆄𓏏</span><span>𓀠𓇳</span>
+      <span>𓅓𓈖𓍑</span><span>𓉴𓏤</span>
+    </div>
+    <div class="hiero-pillar right" aria-hidden="true">
+      <span>𓋹𓍑𓋴</span><span>𓇓𓏏𓈖</span><span>𓅓𓂧𓏏</span><span>𓅃𓇳</span>
+      <span>𓃶𓏤</span><span>𓀠𓆣</span><span>𓂀𓄤</span><span>𓆄𓏏</span>
+      <span>𓊹𓉴</span><span>𓀀𓁐𓏥</span><span>𓂧𓏏</span><span>𓋹𓆓</span>
+      <span>𓅓𓇳</span><span>𓅃𓂀</span>
+    </div>
+
+    <!-- =========================================================
+         1A. DESKTOP TOP BAR (ROYAL COSMIC PURPLE & GOLD WEB EDITION)
+         ========================================================= -->
+    <header class="topbar">
+      <div class="brand-wrap">
+        <img src="web-assets/images/alpha_go_logo.jpg" alt="Alpha Go" class="brand-logo-badge">
+        <div class="brand-title gold-text-reflection">Alpha Go</div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="desktop-lang-pill" id="desktopLangBtn" aria-label="Toggle Language">
+          <span>🌐</span>
+          <span id="desktopLangLabel">EN / عربي</span>
+        </button>
+        <button type="button" class="gold-circle-btn" id="desktopAccountBtn" aria-label="API Key & Account" title="Gemini API Key & Account">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path>
+            <circle cx="12" cy="7" r="4" stroke-width="2"></circle>
+          </svg>
+          <span class="key-dot-indicator" id="desktopKeyDot"></span>
+        </button>
+        <button type="button" class="gold-circle-btn" id="openControlTopBtn" aria-label="Control Center" title="Control Center">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+        <button type="button" class="gold-circle-btn" id="fullscreenBtn" aria-label="Fullscreen" title="Fullscreen">
+          <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         1B. MOBILE TOP ARCH HEADER (MATCHES APK RamsesHeader.kt EXACTLY)
+         ========================================================= -->
+    <header class="mobile-top-arch">
+      <button type="button" class="mobile-top-circle" id="mobileMenuBtn" aria-label="Control Center">
+        <svg width="19" height="19" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </button>
+
+      <img src="web-assets/images/alpha_go_logo.jpg" alt="Alpha Go" class="mobile-arch-logo" id="mobileLogoBtn">
+
+      <button type="button" class="mobile-top-circle" id="mobileProfileBtn" aria-label="Account & Gemini Key">
+        <svg width="19" height="19" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path>
+          <circle cx="12" cy="7" r="4" stroke-width="2"></circle>
+        </svg>
+        <span class="key-dot-indicator" id="mobileKeyDot"></span>
+      </button>
+    </header>
+
+    <!-- =========================================================
+         2. 3-COLUMN DESKTOP / VERTICAL MOBILE APK WORKSPACE
+         ========================================================= -->
+    <section class="workspace">
+      <!-- LEFT EDGE: FINGER-THIN SLIM CONTROL CENTER RAIL (56px, DESKTOP) -->
+      <aside class="slim-rail liquid-glass" id="slimRail" role="button" tabindex="0" aria-label="Open Control Center" title="Click to expand Control Center">
+        <div class="rail-stack">
+          <button type="button" class="rail-orb active" data-widget="Home" title="Home" aria-label="Home">
+            <svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>
+          </button>
+
+          <button type="button" class="rail-orb" data-widget="Quizzes" title="Quizzes" aria-label="Quizzes">
+            <svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
+          </button>
+
+          <button type="button" class="rail-orb" data-widget="Videos" title="Videos" aria-label="Videos">
+            <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" stroke-width="2"/><path fill="currentColor" d="M10 9l5 3-5 3V9z"/></svg>
+          </button>
+
+          <button type="button" class="rail-orb" data-widget="RAG Library" title="Study Library" aria-label="Study Library">
+            <svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h10v2H4v-2z"/></svg>
+          </button>
+
+          <button type="button" class="rail-orb" data-widget="3D Explorer" title="3D Explorer & Artifacts" aria-label="3D Explorer & Artifacts">
+            <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 22V12m9-5l-9 5-9-5"/></svg>
+          </button>
+
+          <button type="button" class="rail-orb" data-widget="Live Voice" title="Live Voice" aria-label="Live Voice">
+            <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2.2" d="M4 10v4m4-7v10m4-13v16m4-13v10m4-7v4"/></svg>
+          </button>
+        </div>
+
+        <div class="rail-stack">
+          <button type="button" class="rail-orb" data-widget="Settings" title="Settings" aria-label="Settings">
+            <svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+          </button>
+
+          <button type="button" class="rail-orb" data-widget="About" title="About Alpha Go" aria-label="About Alpha Go">
+            <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"/><path stroke-linecap="round" stroke-width="2.2" d="M12 11v5m0-8h.01"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- CENTER COLUMN: COMPLETELY FRAMELESS 3D STAGE -->
+      <section class="stage-3d-area" id="stage3dArea" aria-label="Alpha Go 3D Stage">
+        <div id="glb-canvas-container"></div>
+
+        <div class="explorer-stage-overlay" id="explorerInteractiveStage" title="Tap Alpha Go to interact">
+          <div class="explorer-speech-chip" id="explorerSpeechChip">أهلاً بك يا بطل!</div>
+          <div class="explorer-aura" id="explorerAura">
+            <img src="web-assets/images/alpha_go_explorer_clean.png" alt="Alpha Go 3D Explorer" class="explorer-img" id="explorerHeroImg">
+          </div>
+        </div>
+
+        <!-- Floating Voice Call Status Pill -->
+        <div class="voice-call-hud" id="voiceCallHud" role="status" aria-live="polite">
+          <div class="hud-eq" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span class="hud-text" id="voiceHudLabel">Live Voice Active • Alpha Go</span>
+          <button type="button" class="hud-end-btn" id="endVoiceHudBtn">End</button>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN (DESKTOP) / MAIN BODY (MOBILE): ALPHA GO PANEL -->
+      <aside class="chat-panel liquid-glass" id="chatPanel" aria-label="Alpha Go Workspace">
+        <div class="chat-header">
+          <div class="chat-header-title">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="chatHeaderText">Chat with <strong class="gold-text-reflection">Alpha Go</strong></span>
+          </div>
+
+          <div class="desktop-tab-pills">
+            <button type="button" class="desktop-tab-btn active" data-tab="HOME" id="deskTabHome">الرئيسية</button>
+            <button type="button" class="desktop-tab-btn" data-tab="QUIZZES" id="deskTabQuizzes">اختبارات</button>
+            <button type="button" class="desktop-tab-btn" data-tab="VIDEOS" id="deskTabVideos">فيديوهات</button>
+            <button type="button" class="desktop-tab-btn" data-tab="LIBRARY" id="deskTabLibrary">المكتبة</button>
+          </div>
+        </div>
+
+        <div class="chat-scroll-body" id="chatScrollBody">
+          <!-- TAB 1: HOME CHAT -->
+          <div class="tab-section active" id="tabSectionHOME">
+            <div class="welcome-banner" id="welcomeBanner">
+              <h3 class="gold-text-reflection" id="welcomeTitle">أهلاً بك مع ألفا جو!</h3>
+              <p id="welcomeDesc">اسأل عن أي درس في التاريخ للمرحلة الإعدادية، شغّل البحث العميق في الكتب، أو حلل أي صورة أو ملف صوتي مباشرة.</p>
+              <div class="quick-prompts-row" id="welcomeQuickPrompts">
+                <button type="button" class="quick-prompt-chip" data-quick="اشرح لي عصر الدولة القديمة ولماذا سمي بعصر بناة الأهرام">عصر بناة الأهرام</button>
+                <button type="button" class="quick-prompt-chip" data-quick="ما نتائج رحلة الملكة حتشبسوت إلى بلاد بونت؟">الملكة حتشبسوت</button>
+                <button type="button" class="quick-prompt-chip" data-quick="من هو صلاح الدين الأيوبي وما أهم أعماله؟">صلاح الدين الأيوبي</button>
+              </div>
+            </div>
+
+            <div id="chatFeed" class="chat-feed"></div>
+          </div>
+
+          <!-- TAB 2: QUIZZES (MATCHING QuizzesTabView in AlphaGoTabs.kt) -->
+          <div class="tab-section" id="tabSectionQUIZZES"></div>
+
+          <!-- TAB 3: VIDEOS (MATCHING VideosTabView in AlphaGoTabs.kt) -->
+          <div class="tab-section" id="tabSectionVIDEOS"></div>
+
+          <!-- TAB 4: LIBRARY (MATCHING LibraryTabView in AlphaGoTabs.kt) -->
+          <div class="tab-section" id="tabSectionLIBRARY"></div>
+        </div>
+      </aside>
+
+      <!-- =========================================================
+           3. COMPOSER BAR (DESKTOP FULL-WIDTH / MOBILE LIQUID GLASS PILL)
+           ========================================================= -->
+      <section class="bottom-bar" id="bottomComposerBar" aria-label="Message and Analysis Composer">
+        <!-- '+' Tool Popover Button -->
+        <div class="plus-wrap">
+          <button type="button" class="btn-plus" id="plusToggleBtn" aria-label="More tools">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 4v16m8-8H4"></path>
+            </svg>
+          </button>
+
+          <div id="plusMenuPopover" class="plus-popover liquid-glass">
+            <button type="button" id="popImageAnalysisBtn">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                <circle cx="12" cy="13" r="3" stroke-width="2"></circle>
+              </svg>
+              <span data-i18n="imgAnalysis">تحليل الصور</span>
+            </button>
+            <div class="popover-sep"></div>
+            <button type="button" id="popDeepResearchBtn">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+              <span data-i18n="deepResearch">البحث العميق</span>
+            </button>
+            <div class="popover-sep"></div>
+            <button type="button" id="popAudioAnalysisBtn">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"></path>
+              </svg>
+              <span data-i18n="audioAnalysis">تحليل الصوت</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Direct Deep Research Pill (Desktop) -->
+        <button type="button" class="bar-tool-pill" id="barDeepResearchBtn" title="Run animated Deep Research">
+          <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+          <span data-i18n="deepResearch">البحث العميق</span>
+        </button>
+
+        <!-- Direct Image Analysis Pill (Desktop) -->
+        <button type="button" class="bar-tool-pill" id="barImageAnalysisBtn" title="Upload image for laser scan analysis">
+          <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+            <circle cx="12" cy="13" r="3" stroke-width="2"></circle>
+          </svg>
+          <span data-i18n="imgAnalysis">تحليل الصور</span>
+        </button>
+
+        <div class="bar-divider"></div>
+
+        <!-- Text Input -->
+        <input id="promptInput" type="text" class="composer-input" placeholder="اكتب هنا..." autocomplete="off">
+
+        <!-- Send Button -->
+        <button type="button" class="btn-send" id="sendBtn" aria-label="Send">
+          <span class="send-text" data-i18n="send">إرسال</span>
+          <svg width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+
+        <!-- Microphone Toggle Button -->
+        <button type="button" class="btn-mic" id="micBtn" aria-label="Microphone" title="Microphone">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+          </svg>
+        </button>
+
+        <div class="bar-divider"></div>
+
+        <!-- Desktop: 5-Bar Waveform Button / Mobile: APK Phone Call Button -->
+        <button type="button" class="btn-voice-wave" id="voiceWaveBtn" aria-label="Live Voice Call" title="Live Voice Call" aria-pressed="false">
+          <svg class="desktop-wave-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect class="w-bar w-bar-1" x="3.5" y="9.5" width="2.2" height="5" rx="1.1" fill="#ffd18a"/>
+            <rect class="w-bar w-bar-2" x="7.2" y="6.5" width="2.2" height="11" rx="1.1" fill="#ffd18a"/>
+            <rect class="w-bar w-bar-3" x="10.9" y="4" width="2.2" height="16" rx="1.1" fill="#fff8e7"/>
+            <rect class="w-bar w-bar-4" x="14.6" y="6.5" width="2.2" height="11" rx="1.1" fill="#ffd18a"/>
+            <rect class="w-bar w-bar-5" x="18.3" y="9.5" width="2.2" height="5" rx="1.1" fill="#ffd18a"/>
+          </svg>
+          <svg class="mobile-phone-icon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+          </svg>
+        </button>
+
+        <input type="file" id="imageFileInput" accept="image/*" hidden>
+        <input type="file" id="audioFileInput" accept="audio/*" hidden>
+      </section>
+    </section>
+
+    <!-- =========================================================
+         3B. MOBILE 4-TAB BOTTOM NAVIGATION BAR (MATCHES AlphaGoBottomBar.kt)
+         ========================================================= -->
+    <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Alpha Go Navigation">
+      <button type="button" class="mob-nav-btn active" data-tab="HOME">
+        <span class="mob-nav-icon-badge">
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>
+        </span>
+        <span class="mob-nav-label" data-i18n="tabHome">الرئيسية</span>
+      </button>
+
+      <button type="button" class="mob-nav-btn" data-tab="QUIZZES">
+        <span class="mob-nav-icon-badge">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        </span>
+        <span class="mob-nav-label" data-i18n="tabQuizzes">اختبارات</span>
+      </button>
+
+      <button type="button" class="mob-nav-btn" data-tab="VIDEOS">
+        <span class="mob-nav-icon-badge">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" stroke-width="2"/><path fill="currentColor" d="M10 9l5 3-5 3V9z"/></svg>
+        </span>
+        <span class="mob-nav-label" data-i18n="tabVideos">فيديوهات</span>
+      </button>
+
+      <button type="button" class="mob-nav-btn" data-tab="LIBRARY">
+        <span class="mob-nav-icon-badge">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        </span>
+        <span class="mob-nav-label" data-i18n="tabLibrary">المكتبة</span>
+      </button>
+    </nav>
+
+    <!-- Toast Notification Popup -->
+    <div id="toast" class="toast-pill" role="status" aria-live="polite">
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--gold-primary);"></span>
+      <span id="toastMessage">Ready</span>
+    </div>
+
+    <!-- =========================================================
+         4. EXPANDED ROYAL PURPLE & GOLD CONTROL CENTER DRAWER
+         ========================================================= -->
+    <div id="drawerOverlay" class="drawer-overlay">
+      <aside id="drawerPanel" class="drawer-panel">
+        <canvas id="drawerBgCanvas"></canvas>
+
+        <div class="drawer-inner">
+          <div class="drawer-header">
+            <h2 class="gold-text-reflection" data-i18n="controlCenter">لوحة التحكم</h2>
+            <button type="button" class="drawer-close-circle" id="closeDrawerBtn" aria-label="Close Control Center">
+              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="drawer-menu-list">
+            <button type="button" class="drawer-row" data-drawer-widget="Home">
+              <div class="drawer-icon-orb active" data-orb="Home">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>
+              </div>
+              <span class="drawer-row-label" data-i18n="tabHome">الرئيسية</span>
+            </button>
+
+            <button type="button" class="drawer-row" data-drawer-widget="Quizzes">
+              <div class="drawer-icon-orb" data-orb="Quizzes">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2z"/></svg>
+              </div>
+              <span class="drawer-row-label" data-i18n="achievementsRewards">الإنجازات والاختبارات</span>
+            </button>
+
+            <button type="button" class="drawer-row" data-drawer-widget="Videos">
+              <div class="drawer-icon-orb" data-orb="Videos">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" stroke-width="2"/><path fill="currentColor" d="M10 9l5 3-5 3V9z"/></svg>
+              </div>
+              <span class="drawer-row-label" data-i18n="videoLessons">فيديوهات الدروس</span>
+            </button>
+
+            <button type="button" class="drawer-row" data-drawer-widget="RAG Library">
+              <div class="drawer-icon-orb" data-orb="RAG Library">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h10v2H4v-2z"/></svg>
+              </div>
+              <span class="drawer-row-label" data-i18n="curriculumLibrary">المنهج الدراسي والمكتبة</span>
+            </button>
+
+            <button type="button" class="drawer-row" data-drawer-widget="3D Explorer">
+              <div class="drawer-icon-orb" data-orb="3D Explorer">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 22V12m9-5l-9 5-9-5"/></svg>
+              </div>
+              <span class="drawer-row-label" data-i18n="explorer3D">المجسم والآثار 3D</span>
+            </button>
+
+            <button type="button" class="drawer-row" data-drawer-widget="Live Voice">
+              <div class="drawer-icon-orb" data-orb="Live Voice">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2.2" d="M4 10v4m4-7v10m4-13v16m4-13v10m4-7v4"/></svg>
+              </div>
+              <span class="drawer-row-label" data-i18n="liveVoiceCall">مكالمة صوتية مباشرة</span>
+            </button>
+
+            <div class="drawer-row" id="drawerLanguageRow" role="button" tabindex="0">
+              <div class="drawer-icon-orb">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"/><path stroke-width="1.8" d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>
+              </div>
+              <span class="drawer-row-label" data-i18n="languageLabel">اللغة</span>
+              <div class="drawer-pill-switch" id="drawerLangSwitch">
+                <span data-lang="en">EN</span>
+                <span data-lang="ar" class="active">عربي</span>
+              </div>
+            </div>
+
+            <button type="button" class="drawer-row" id="drawerDeepSearchRow">
+              <div class="drawer-icon-orb">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              </div>
+              <span class="drawer-row-label" data-i18n="deepSearchLabel">البحث العميق في الكتب</span>
+              <span class="drawer-status-badge on" id="drawerDeepSearchBadge">مفعّل</span>
+            </button>
+
+            <button type="button" class="drawer-row" data-drawer-widget="Settings" id="drawerSettingsRow">
+              <div class="drawer-icon-orb" data-orb="Settings">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+              </div>
+              <span class="drawer-row-label" data-i18n="apiSettings">الإعدادات ومفتاح Gemini</span>
+            </button>
+
+            <button type="button" class="drawer-row" data-drawer-widget="About">
+              <div class="drawer-icon-orb" data-orb="About">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"/><path stroke-linecap="round" stroke-width="2.2" d="M12 11v5m0-8h.01"/></svg>
+              </div>
+              <span class="drawer-row-label" data-i18n="aboutAlphaGo">عن Alpha Go</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Interactive Widget Inspector Box -->
+          <div class="drawer-control-box" id="drawerInspector">
+            <div class="drawer-control-title" id="inspectorTitle">الرئيسية • مساحة العمل</div>
+            <div class="drawer-control-desc" id="inspectorDesc">منصة ألفا جو للتاريخ والذكاء الاصطناعي للمرحلة الإعدادية بالواجهة الملكية التفاعلية.</div>
+            <div class="drawer-chip-row" id="inspectorChips">
+              <button type="button" class="drawer-chip selected" data-chip="new_chat">محادثة جديدة</button>
+              <button type="button" class="drawer-chip" data-chip="play_welcome">تحية ألفا جو</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<!-- =========================================================
+     5. FULLSCREEN LIVE VOICE CALL OVERLAY (MATCHES GeminiLiveVoiceScreen.kt)
+     ========================================================= -->
+<div class="live-voice-overlay" id="liveVoiceOverlay" aria-hidden="true">
+  <div class="live-voice-topbar">
+    <button type="button" class="drawer-close-circle" id="liveCloseBtn" aria-label="Close Live Call">
+      <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+
+    <div class="live-status-pill">
+      <span class="status-dot"></span>
+      <span id="liveTitleText">ألفا جو لايف • Alpha Go Live</span>
+      <span id="liveTimer">00:00</span>
+    </div>
+
+    <button type="button" class="gold-circle-btn" id="liveLangBtn" aria-label="Language">
+      <span id="liveLangBadge" style="font-size:11px;font-weight:800;">AR</span>
+    </button>
+  </div>
+
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0;padding:10px 0;">
+    <div style="height:min(36dvh,280px);display:flex;align-items:center;justify-content:center;cursor:pointer;" id="liveAvatarTap">
+      <img src="web-assets/images/alpha_go_explorer_clean.png" alt="Alpha Go Live" style="height:100%;object-fit:contain;filter:drop-shadow(0 0 24px rgba(255,209,138,0.45));animation:explorerIdleFloat 3.6s ease-in-out infinite;">
+    </div>
+
+    <div class="live-eq-7 animating" id="liveEq7">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="apk-card" style="width:min(540px,100%);max-height:24dvh;overflow-y:auto;">
+      <div style="font-size:11px;color:var(--cyan-accent);font-weight:700;" id="liveTranscriptLine">جاهز للاستماع إليك... اضغط الميكروفون أو اختر سؤالاً.</div>
+      <div style="font-size:13.5px;color:var(--gold-soft);line-height:1.55;" id="liveSpeechLine">أهلاً بك يا بطل! أنا ألفا جو معلم التاريخ الذكي. اسألني في أي درس للمرحلة الإعدادية!</div>
+    </div>
+
+    <div class="apk-chip-scroll" style="justify-content:center;max-width:560px;">
+      <button type="button" class="apk-unit-chip" data-live-q="من هو الملك مينا موحد القطرين؟">الملك مينا</button>
+      <button type="button" class="apk-unit-chip" data-live-q="ما أهمية قناة سيزوستريس في الدولة الوسطى؟">قناة سيزوستريس</button>
+      <button type="button" class="apk-unit-chip" data-live-q="تحدث عن فتح مصر بقيادة عمرو بن العاص">فتح مصر</button>
+    </div>
+  </div>
+
+  <div class="live-controls-bar">
+    <button type="button" class="gold-circle-btn" id="liveMuteBtn" style="width:48px;height:48px;" title="Mute Speaker">
+      <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5L6 9H2v6h4l5 4V5zm4.54 3.46a5 5 0 010 7.07m2.83-9.9a9 9 0 010 12.73"/></svg>
+    </button>
+
+    <button type="button" class="gold-circle-btn" id="liveStopSpeakBtn" style="width:54px;height:48px;border-radius:99px;font-size:12px;font-weight:800;" title="Silence">
+      اسكت
+    </button>
+
+    <button type="button" class="btn-mic" id="liveMicBtn" style="width:54px;height:54px;" title="Speak">
+      <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+    </button>
+
+    <button type="button" class="live-end-btn" id="liveEndCallBtn" title="End Call">
+      <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 010-1.36C3.36 8.83 7.47 7 12 7s8.64 1.83 11.71 4.72c.39.38.39 1 0 1.36l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 00-2.67-1.85.996.996 0 01-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- =========================================================
+     6. MODALS: GEMINI API KEY / BOOK READER / 3D ARTIFACT VIEWER
+     ========================================================= -->
+<div class="modal-backdrop" id="apiKeyModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 class="gold-text-reflection" data-i18n="apiModalTitle">مفتاح Gemini AI الشخصي</h3>
+      <button type="button" class="drawer-close-circle" style="width:34px;height:34px;" data-close-modal="apiKeyModal">✕</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--text-muted);line-height:1.55;" data-i18n="apiModalDesc">
+      يعمل ألفا جو تلقائياً بالبحث الذكي داخل كتب المنهج الدراسي بدون مفتاح. يمكنك إضافة مفتاح Gemini API لتفعيل الردود التوليدية المباشرة وتوليد أسئلة جديدة.
+    </p>
+    <input type="password" id="geminiKeyInput" class="modal-input" placeholder="AIzaSy...">
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="apk-primary-btn" id="saveGeminiKeyBtn" data-i18n="saveKey">حفظ المفتاح</button>
+      <button type="button" class="apk-outline-btn" id="clearGeminiKeyBtn" style="max-width:130px;" data-i18n="clearKey">مسح</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="readerModal">
+  <div class="modal-card" style="width:min(680px,100%);">
+    <div class="modal-head">
+      <h3 class="gold-text-reflection" id="readerBookTitle">قارئ المنهج</h3>
+      <button type="button" class="drawer-close-circle" style="width:34px;height:34px;" data-close-modal="readerModal">✕</button>
+    </div>
+    <input type="text" id="readerSearchInput" class="modal-input" placeholder="ابحث داخل الكتاب...">
+    <div id="readerBody" style="display:flex;flex-direction:column;gap:10px;max-height:60dvh;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="artifactModal">
+  <div class="modal-card" style="width:min(620px,100%);">
+    <div class="modal-head">
+      <h3 class="gold-text-reflection" id="artifactTitle">الآثار المصرية ثلاثية الأبعاد 3D</h3>
+      <button type="button" class="drawer-close-circle" style="width:34px;height:34px;" data-close-modal="artifactModal">✕</button>
+    </div>
+    <div class="apk-chip-scroll" id="artifactChipsRow">
+      <button type="button" class="drawer-chip selected" data-glb="web-assets/models/great_pyramid.glb">الهرم الأكبر</button>
+      <button type="button" class="drawer-chip" data-glb="web-assets/models/golden_mask.glb">القناع الذهبي</button>
+      <button type="button" class="drawer-chip" data-glb="web-assets/models/eye_of_horus.glb">عين حورس</button>
+      <button type="button" class="drawer-chip" data-glb="web-assets/models/sacred_scarab.glb">الجعران المقدس</button>
+    </div>
+    <div id="artifact3DCanvasWrap" style="width:100%;height:320px;border-radius:18px;background:radial-gradient(circle,#361b52 0%,#140822 100%);border:1px solid var(--gold-border);position:relative;overflow:hidden;"></div>
+    <p id="artifactDesc" style="font-size:12.5px;color:var(--text-muted);line-height:1.5;">اسحب لتدوير المجسم الأثري ثلاثي الأبعاد مباشرة من أصول Alpha Go.</p>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+/* =========================================================
+   ALPHA GO — BILINGUAL ROYAL WEB + APK MOBILE ENGINE
+   ========================================================= */
+(function () {
+  'use strict';
+
+  const STRINGS = {
+    ar: {
+      controlCenter: 'لوحة التحكم',
+      tabHome: 'الرئيسية',
+      tabQuizzes: 'اختبارات',
+      tabVideos: 'فيديوهات',
+      tabLibrary: 'المكتبة',
+      achievementsRewards: 'الإنجازات والاختبارات',
+      videoLessons: 'فيديوهات الدروس',
+      curriculumLibrary: 'المنهج الدراسي والمكتبة',
+      explorer3D: 'المجسم والآثار 3D',
+      liveVoiceCall: 'مكالمة صوتية مباشرة',
+      languageLabel: 'اللغة',
+      deepSearchLabel: 'البحث العميق في الكتب',
+      apiSettings: 'الإعدادات ومفتاح Gemini',
+      aboutAlphaGo: 'عن Alpha Go',
+      imgAnalysis: 'تحليل الصور',
+      deepResearch: 'البحث العميق',
+      audioAnalysis: 'تحليل الصوت',
+      send: 'إرسال',
+      chatPlaceholder: 'اكتب هنا...',
+      welcomeTitle: 'أهلاً بك مع ألفا جو!',
+      welcomeDesc: 'اسأل عن أي درس في التاريخ للمرحلة الإعدادية، شغّل البحث العميق في الكتب، أو حلل أي صورة أو ملف صوتي مباشرة.',
+      chatHeader: 'الدردشة مع <strong class="gold-text-reflection">Alpha Go</strong>',
+      apiModalTitle: 'مفتاح Gemini AI الشخصي',
+      apiModalDesc: 'يعمل ألفا جو تلقائياً بالبحث الذكي داخل كتب المنهج الدراسي بدون مفتاح. يمكنك إضافة مفتاح Gemini API لتفعيل الردود التوليدية المباشرة.',
+      saveKey: 'حفظ المفتاح',
+      clearKey: 'مسح',
+      on: 'مفعّل',
+      off: 'متوقف',
+      listen: 'استماع',
+      askAlphaGo: 'اسأل ألفا جو',
+      tapHeroChip: 'أهلاً بك يا بطل! اضغط لتشغيل التحية'
+    },
+    en: {
+      controlCenter: 'Control Center',
+      tabHome: 'Home',
+      tabQuizzes: 'Quizzes',
+      tabVideos: 'Videos',
+      tabLibrary: 'Library',
+      achievementsRewards: 'Quizzes & Rewards',
+      videoLessons: 'Video Lessons',
+      curriculumLibrary: 'Curriculum Library',
+      explorer3D: '3D Explorer & Artifacts',
+      liveVoiceCall: 'Live Voice Call',
+      languageLabel: 'Language',
+      deepSearchLabel: 'Deep Book Search',
+      apiSettings: 'Settings & Gemini Key',
+      aboutAlphaGo: 'About Alpha Go',
+      imgAnalysis: 'Image Analysis',
+      deepResearch: 'Deep Research',
+      audioAnalysis: 'Audio Analysis',
+      send: 'Send',
+      chatPlaceholder: 'Type your message to Alpha Go...',
+      welcomeTitle: 'Welcome to Alpha Go!',
+      welcomeDesc: 'Ask about Egyptian Preparatory History, run Deep Book Search, or upload an image / audio clip for live animated analysis.',
+      chatHeader: 'Chat with <strong class="gold-text-reflection">Alpha Go</strong>',
+      apiModalTitle: 'Personal Gemini API Key',
+      apiModalDesc: 'Alpha Go works automatically using bundled curriculum RAG search. Add your personal Gemini API key to unlock generative AI answers & vision analysis.',
+      saveKey: 'Save Key',
+      clearKey: 'Clear',
+      on: 'ON',
+      off: 'OFF',
+      listen: 'Listen',
+      askAlphaGo: 'Ask Alpha Go',
+      tapHeroChip: 'Hello Explorer! Tap to interact'
+    }
+  };
+
+  const state = {
+    lang: localStorage.getItem('alpha_go_lang') || 'ar',
+    activeTab: 'HOME',
+    deepSearch: true,
+    isPlusMenuOpen: false,
+    isVoiceCallActive: false,
+    xpScore: parseInt(localStorage.getItem('alpha_go_xp') || '2450', 10),
+    geminiKey: localStorage.getItem('alpha_go_gemini_key') || '',
+    books: [],
+    quiz: {
+      gradeId: null,
+      unitCat: null,
+      questions: [],
+      index: 0,
+      selected: -1,
+      completed: false
+    },
+    videosGradeKey: 'prep1',
+    videosUnitCat: null
+  };
+
+  const BUNDLED_BOOKS = [
+    { key: 'prep1', url: 'web-assets/rag/social_studies_prep1_t1.json', shortAr: 'أولى إعدادي', shortEn: 'Prep 1' },
+    { key: 'prep2', url: 'web-assets/rag/social_studies_prep2_t1.json', shortAr: 'تانية إعدادي', shortEn: 'Prep 2' },
+    { key: 'prep3', url: 'web-assets/rag/social_studies_prep3_t1.json', shortAr: 'تالتة إعدادي', shortEn: 'Prep 3' }
+  ];
+
+  const HIRO_CLIPS = [
+    'web-assets/audio/hiro_welcome.m4a',
+    'web-assets/audio/hiro_name.m4a',
+    'web-assets/audio/hiro_robot.m4a',
+    'web-assets/audio/hiro_try.m4a'
+  ];
+
+  let activeAudioEl = null;
+  let toastTimeout = null;
+  let liveTimerInterval = null;
+  let liveSeconds = 0;
+  let isLiveMuted = false;
+
+  const appStage = document.getElementById('appStage');
+  const slimRail = document.getElementById('slimRail');
+  const drawerOverlay = document.getElementById('drawerOverlay');
+  const drawerPanel = document.getElementById('drawerPanel');
+  const chatFeed = document.getElementById('chatFeed');
+  const chatScrollBody = document.getElementById('chatScrollBody');
+  const promptInput = document.getElementById('promptInput');
+  const imageFileInput = document.getElementById('imageFileInput');
+  const audioFileInput = document.getElementById('audioFileInput');
+  const voiceWaveBtn = document.getElementById('voiceWaveBtn');
+  const voiceCallHud = document.getElementById('voiceCallHud');
+  const explorerAura = document.getElementById('explorerAura');
+  const explorerSpeechChip = document.getElementById('explorerSpeechChip');
+
+  function t(key) {
+    return (STRINGS[state.lang] && STRINGS[state.lang][key]) || STRINGS.en[key] || key;
+  }
+
+  function showToast(text) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toastMessage').textContent = text;
+    toast.classList.add('show');
+    if (toastTimeout) clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove('show'), 2400);
+  }
+
+  function scrollChatToBottom() {
+    if (chatScrollBody) {
+      chatScrollBody.scrollTop = chatScrollBody.scrollHeight;
+    }
+  }
+
+  function updateKeyDots() {
+    const hasKey = state.geminiKey.trim().length > 10;
+    document.getElementById('desktopKeyDot').classList.toggle('active', hasKey);
+    document.getElementById('mobileKeyDot').classList.toggle('active', hasKey);
+  }
+
+  function applyLanguage() {
+    const isAr = state.lang === 'ar';
+    document.documentElement.lang = isAr ? 'ar' : 'en';
+    document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+    localStorage.setItem('alpha_go_lang', state.lang);
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (k) el.textContent = t(k);
+    });
+
+    promptInput.placeholder = t('chatPlaceholder');
+    document.getElementById('welcomeTitle').textContent = t('welcomeTitle');
+    document.getElementById('welcomeDesc').textContent = t('welcomeDesc');
+    document.getElementById('chatHeaderText').innerHTML = t('chatHeader');
+    document.getElementById('deskTabHome').textContent = t('tabHome');
+    document.getElementById('deskTabQuizzes').textContent = t('tabQuizzes');
+    document.getElementById('deskTabVideos').textContent = t('tabVideos');
+    document.getElementById('deskTabLibrary').textContent = t('tabLibrary');
+    document.getElementById('desktopLangLabel').textContent = isAr ? 'عربي / EN' : 'EN / عربي';
+    document.getElementById('liveLangBadge').textContent = isAr ? 'AR' : 'EN';
+    document.getElementById('drawerDeepSearchBadge').textContent = state.deepSearch ? t('on') : t('off');
+
+    document.querySelectorAll('#drawerLangSwitch span').forEach(s => {
+      s.classList.toggle('active', s.dataset.lang === state.lang);
+    });
+
+    renderQuizzesTab();
+    renderVideosTab();
+    renderLibraryTab();
+  }
+
+  /* ---------------------------------------------------------
+     AUDIO & SPEECH HELPERS
+     --------------------------------------------------------- */
+  function speakText(text) {
+    if (!text) return;
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/[*_`#📚📖]/g, '');
+      const utter = new SpeechSynthesisUtterance(clean);
+      const hasArabic = /[\u0600-\u06FF]/.test(clean);
+      utter.lang = hasArabic ? 'ar-EG' : 'en-US';
+      utter.rate = 1.0;
+      explorerAura.classList.add('speaking');
+      utter.onend = () => explorerAura.classList.remove('speaking');
+      utter.onerror = () => explorerAura.classList.remove('speaking');
+      window.speechSynthesis.speak(utter);
+    }
+  }
+
+  function playRandomHiroClip() {
+    try {
+      if (activeAudioEl) {
+        activeAudioEl.pause();
+        activeAudioEl = null;
+      }
+      const clip = HIRO_CLIPS[Math.floor(Math.random() * HIRO_CLIPS.length)];
+      activeAudioEl = new Audio(clip);
+      explorerAura.classList.add('excited');
+      explorerAura.classList.add('speaking');
+      explorerSpeechChip.textContent = t('tapHeroChip');
+      explorerSpeechChip.classList.add('visible');
+      activeAudioEl.onended = () => {
+        explorerAura.classList.remove('speaking');
+        setTimeout(() => explorerSpeechChip.classList.remove('visible'), 1200);
+      };
+      activeAudioEl.play().catch(() => {
+        explorerAura.classList.remove('speaking');
+      });
+      setTimeout(() => explorerAura.classList.remove('excited'), 700);
+    } catch (_) {}
+  }
+
+  document.getElementById('explorerInteractiveStage').addEventListener('click', playRandomHiroClip);
+  document.getElementById('mobileLogoBtn').addEventListener('click', () => switchTab('HOME'));
+
+  /* ---------------------------------------------------------
+     TAB & CONTROL CENTER MANAGEMENT
+     --------------------------------------------------------- */
+  const WIDGET_CONFIG = {
+    'Home': {
+      titleAr: 'الرئيسية • مساحة العمل',
+      titleEn: 'Home • Workspace Overview',
+      descAr: 'مجسم ألفا جو ثلاثي الأبعاد مع الدردشة الذكية وأدوات البحث العميق وتحليل الصور.',
+      descEn: 'Frameless 3D Alpha Go Explorer stage with real-time AI chat, deep search & media scan.',
+      chips: [
+        { id: 'new_chat', ar: 'محادثة جديدة', en: 'New Chat' },
+        { id: 'play_welcome', ar: 'تحية ألفا جو', en: 'Say Hello' }
+      ]
+    },
+    'Quizzes': {
+      titleAr: 'الاختبارات • بنوك أسئلة المنهج',
+      titleEn: 'Quizzes • Curriculum Practice',
+      descAr: 'اختبارات تفاعلية للصف الأول والثاني والثالث الإعدادي مع نقاط XP وتفسير فوري.',
+      descEn: 'Interactive Prep 1, Prep 2 & Prep 3 Egyptian History quizzes with XP tracking.',
+      chips: [
+        { id: 'open_quizzes', ar: 'فتح الاختبارات', en: 'Open Quizzes' }
+      ]
+    },
+    'Videos': {
+      titleAr: 'الفيديوهات • شروحات الوحدات',
+      titleEn: 'Videos • Lesson Explanations',
+      descAr: 'ملخصات مرئية وتفاعلية مرتبة حسب الصف والوحدة الدراسية.',
+      descEn: 'Interactive unit lesson briefings organized by grade & curriculum units.',
+      chips: [
+        { id: 'open_videos', ar: 'عرض الدروس', en: 'Open Lessons' }
+      ]
+    },
+    'RAG Library': {
+      titleAr: 'المكتبة • كتب التاريخ للمرحلة الإعدادية',
+      titleEn: 'Study Library • Egyptian History Books',
+      descAr: 'تصفح كتب أولى وتانية وتالتة إعدادي كاملة مع البحث والاستماع الصوتي.',
+      descEn: 'Browse full Prep 1, 2 & 3 history curriculum books with search and voice playback.',
+      chips: [
+        { id: 'open_library', ar: 'تصفح الكتب', en: 'Browse Books' }
+      ]
+    },
+    '3D Explorer': {
+      titleAr: 'المجسم والآثار 3D • عارض GLB',
+      titleEn: '3D Explorer & GLB Artifacts',
+      descAr: 'استكشف الهرم الأكبر والقناع الذهبي وعين حورس والجعران بتقنية 3D تفاعلية.',
+      descEn: 'Inspect interactive 3D Egyptian artifacts and Alpha Go holographic stage.',
+      chips: [
+        { id: 'open_3d_modal', ar: 'عرض الآثار 3D', en: 'Open 3D Artifacts' },
+        { id: 'play_welcome', ar: 'تشغيل حركة الشخصية', en: 'Animate Explorer' }
+      ]
+    },
+    'Live Voice': {
+      titleAr: 'المكالمة الصوتية المباشرة',
+      titleEn: 'Live Voice Call',
+      descAr: 'تحدث صوتياً مع ألفا جو مع متابعة النص الفوري وسرعة الرد.',
+      descEn: 'Full-duplex voice session with Alpha Go using speech recognition and TTS.',
+      chips: [
+        { id: 'start_live', ar: 'بدء مكالمة مباشرة', en: 'Start Live Call' },
+        { id: 'end_live', ar: 'إنهاء المكالمة', en: 'End Call' }
+      ]
+    },
+    'Settings': {
+      titleAr: 'الإعدادات • مفتاح Gemini واللغة',
+      titleEn: 'Settings • Gemini Key & Language',
+      descAr: 'أدخل مفتاح Gemini API لتفعيل الذكاء التوليدي السحابي أو بدل اللغة.',
+      descEn: 'Configure your personal Gemini API key and bilingual Arabic/English experience.',
+      chips: [
+        { id: 'open_api_modal', ar: 'إعداد مفتاح API', en: 'Configure API Key' },
+        { id: 'toggle_lang', ar: 'تبديل اللغة', en: 'Switch Language' }
+      ]
+    },
+    'About': {
+      titleAr: 'عن تطبيق Alpha Go',
+      titleEn: 'About Alpha Go',
+      descAr: 'المساعد التعليمي الملكي لتاريخ المرحلة الإعدادية بتصميم Royal Liquid Glass.',
+      descEn: 'Interactive 3D conversational learning web & Android platform with Royal Liquid Glass UI.',
+      chips: [
+        { id: 'open_3d_modal', ar: 'Alpha Go Web + APK', en: 'Alpha Go Web + APK' }
+      ]
+    }
+  };
+
+  function switchTab(tab) {
+    state.activeTab = tab;
+    document.body.classList.toggle('mobile-tab-home', tab === 'HOME');
+
+    document.querySelectorAll('.desktop-tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+    document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+    document.querySelectorAll('.tab-section').forEach(sec => {
+      sec.classList.toggle('active', sec.id === `tabSection${tab}`);
+    });
+  }
+
+  function selectWidget(widgetName) {
+    document.querySelectorAll('.rail-orb').forEach(orb => {
+      orb.classList.toggle('active', orb.dataset.widget === widgetName);
+    });
+    document.querySelectorAll('.drawer-icon-orb').forEach(orb => {
+      orb.classList.toggle('active', orb.dataset.orb === widgetName);
+    });
+
+    const isAr = state.lang === 'ar';
+    const cfg = WIDGET_CONFIG[widgetName] || WIDGET_CONFIG['Home'];
+    document.getElementById('inspectorTitle').textContent = isAr ? cfg.titleAr : cfg.titleEn;
+    document.getElementById('inspectorDesc').textContent = isAr ? cfg.descAr : cfg.descEn;
+
+    const chipsContainer = document.getElementById('inspectorChips');
+    chipsContainer.innerHTML = '';
+    cfg.chips.forEach((c, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'drawer-chip' + (idx === 0 ? ' selected' : '');
+      btn.textContent = isAr ? c.ar : c.en;
+      btn.addEventListener('click', () => handleInspectorChip(c.id));
+      chipsContainer.appendChild(btn);
+    });
+
+    if (widgetName === 'Home') switchTab('HOME');
+    else if (widgetName === 'Quizzes') switchTab('QUIZZES');
+    else if (widgetName === 'Videos') switchTab('VIDEOS');
+    else if (widgetName === 'RAG Library') switchTab('LIBRARY');
+  }
+
+  function handleInspectorChip(actionId) {
+    if (actionId === 'new_chat') {
+      chatFeed.innerHTML = '';
+      document.body.classList.remove('mobile-chat-active');
+      switchTab('HOME');
+      dismissDrawer();
+      showToast(state.lang === 'ar' ? 'تم بدء محادثة جديدة' : 'Started new chat');
+    } else if (actionId === 'play_welcome') {
+      playRandomHiroClip();
+    } else if (actionId === 'open_quizzes') {
+      switchTab('QUIZZES');
+      dismissDrawer();
+    } else if (actionId === 'open_videos') {
+      switchTab('VIDEOS');
+      dismissDrawer();
+    } else if (actionId === 'open_library') {
+      switchTab('LIBRARY');
+      dismissDrawer();
+    } else if (actionId === 'open_3d_modal') {
+      dismissDrawer();
+      openArtifactModal();
+    } else if (actionId === 'start_live') {
+      dismissDrawer();
+      openLiveVoiceOverlay();
+    } else if (actionId === 'end_live') {
+      closeLiveVoiceOverlay();
+    } else if (actionId === 'open_api_modal') {
+      dismissDrawer();
+      openApiKeyModal();
+    } else if (actionId === 'toggle_lang') {
+      state.lang = state.lang === 'ar' ? 'en' : 'ar';
+      applyLanguage();
+    }
+  }
+
+  function openDrawer(widgetName) {
+    if (widgetName) selectWidget(widgetName);
+    drawerOverlay.classList.add('open');
+    resizeDrawerCanvas();
+  }
+
+  function dismissDrawer() {
+    drawerOverlay.classList.remove('open');
+  }
+
+  slimRail.addEventListener('click', (e) => {
+    const orb = e.target.closest('.rail-orb');
+    const widgetName = orb ? orb.dataset.widget : null;
+    if (widgetName === '3D Explorer') {
+      selectWidget(widgetName);
+      openArtifactModal();
+      return;
+    }
+    if (widgetName === 'Live Voice') {
+      selectWidget(widgetName);
+      openLiveVoiceOverlay();
+      return;
+    }
+    if (widgetName === 'Settings') {
+      selectWidget(widgetName);
+      openApiKeyModal();
+      return;
+    }
+    if (['Home', 'Quizzes', 'Videos', 'RAG Library'].includes(widgetName)) {
+      selectWidget(widgetName);
+      return;
+    }
+    openDrawer(widgetName);
+  });
+
+  slimRail.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openDrawer();
+    }
+  });
+
+  document.getElementById('openControlTopBtn').addEventListener('click', () => openDrawer());
+  document.getElementById('mobileMenuBtn').addEventListener('click', () => openDrawer());
+  document.getElementById('closeDrawerBtn').addEventListener('click', dismissDrawer);
+  drawerOverlay.addEventListener('click', (e) => {
+    if (e.target === drawerOverlay) dismissDrawer();
+  });
+
+  document.querySelectorAll('[data-drawer-widget]').forEach(row => {
+    row.addEventListener('click', () => {
+      const w = row.dataset.drawerWidget;
+      selectWidget(w);
+      if (w === '3D Explorer') { dismissDrawer(); openArtifactModal(); }
+      else if (w === 'Live Voice') { dismissDrawer(); openLiveVoiceOverlay(); }
+      else if (w === 'Settings') { dismissDrawer(); openApiKeyModal(); }
+      else if (['Home', 'Quizzes', 'Videos', 'RAG Library'].includes(w)) { dismissDrawer(); }
+    });
+  });
+
+  document.getElementById('drawerLanguageRow').addEventListener('click', () => {
+    state.lang = state.lang === 'ar' ? 'en' : 'ar';
+    applyLanguage();
+    showToast(state.lang === 'ar' ? 'تم التبديل إلى العربية' : 'Switched to English');
+  });
+
+  document.getElementById('desktopLangBtn').addEventListener('click', () => {
+    state.lang = state.lang === 'ar' ? 'en' : 'ar';
+    applyLanguage();
+  });
+
+  document.getElementById('drawerDeepSearchRow').addEventListener('click', () => {
+    state.deepSearch = !state.deepSearch;
+    document.getElementById('drawerDeepSearchBadge').textContent = state.deepSearch ? t('on') : t('off');
+    document.getElementById('drawerDeepSearchBadge').classList.toggle('on', state.deepSearch);
+    document.getElementById('barDeepResearchBtn').classList.toggle('active', state.deepSearch);
+    showToast(state.deepSearch
+      ? (state.lang === 'ar' ? 'تم تفعيل البحث العميق في الكتب' : 'Deep Book Search Enabled')
+      : (state.lang === 'ar' ? 'تم إيقاف البحث العميق' : 'Deep Book Search Disabled'));
+  });
+
+  document.querySelectorAll('.desktop-tab-btn, .mob-nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  /* ---------------------------------------------------------
+     CURRICULUM RAG LOADER + SEARCH + QUIZ ENGINE
+     --------------------------------------------------------- */
+  async function loadCurriculumBooks() {
+    const loaded = await Promise.all(BUNDLED_BOOKS.map(async b => {
+      try {
+        const res = await fetch(b.url);
+        const json = await res.json();
+        return { ...b, data: json };
+      } catch (err) {
+        console.warn('Could not load', b.url, err);
+        return null;
+      }
+    }));
+    state.books = loaded.filter(Boolean);
+    if (state.books.length && !state.quiz.gradeId) {
+      state.quiz.gradeId = state.books[0].data.book.bookId;
+    }
+    renderQuizzesTab();
+    renderVideosTab();
+    renderLibraryTab();
+  }
+
+  function findBestRagChunks(query, limit = 3) {
+    const tokens = query.toLowerCase()
+      .replace(/[؟?.,!،:«»"']/g, ' ')
+      .split(/\s+/)
+      .filter(w => w.length >= 2);
+    const hits = [];
+    for (const b of state.books) {
+      const bookTitle = b.data.book.title;
+      for (const ch of (b.data.chunks || [])) {
+        const hay = `${ch.title} ${ch.folderTitle} ${ch.content} ${(ch.keywords || []).join(' ')}`.toLowerCase();
+        let score = 0;
+        tokens.forEach(tok => {
+          if (hay.includes(tok)) {
+            score += (ch.title || '').toLowerCase().includes(tok) ? 4 : 2;
+          }
+        });
+        if (score > 0) {
+          hits.push({ score, bookTitle, chunk: ch });
+        }
+      }
+    }
+    hits.sort((a, b) => b.score - a.score);
+    return hits.slice(0, limit);
+  }
+
+  function buildQuestionsFromBook(bookObj, unitCategory) {
+    const chunks = (bookObj.data.chunks || []).filter(ch => {
+      if (!unitCategory) return true;
+      const folder = (bookObj.data.folders || []).find(f => f.folderId === ch.folderId);
+      return (folder && folder.category === unitCategory) || (ch.folderTitle || '').includes(unitCategory);
+    });
+    const pool = chunks.length >= 3 ? chunks : (bookObj.data.chunks || []);
+    const allTitles = (bookObj.data.chunks || []).map(c => c.title);
+
+    return pool.slice(0, 6).map((ch, idx) => {
+      const firstLine = (ch.content || '').split('\n').find(l => l.trim().length > 20) || ch.content || '';
+      const snippet = firstLine.replace(/^[•\d.\s-]+/, '').slice(0, 150);
+      const distractors = allTitles.filter(tt => tt !== ch.title).sort(() => 0.5 - Math.random()).slice(0, 3);
+      while (distractors.length < 3) distractors.push(`موضوع تاريخي ${distractors.length + 1}`);
+      const optionsAr = [ch.title, ...distractors];
+      // Deterministic shuffle based on idx
+      const shift = idx % optionsAr.length;
+      const rotated = optionsAr.slice(shift).concat(optionsAr.slice(0, shift));
+      const correctIdx = rotated.indexOf(ch.title);
+
+      return {
+        bookTitle: bookObj.data.book.title,
+        pageRange: `ص ${ch.pageRange || '—'}`,
+        questionAr: `أي درس أو عنوان تاريخي يتناول الفكرة التالية:\n«${snippet}...»؟`,
+        questionEn: `Which curriculum topic from "${bookObj.shortEn}" matches: "${ch.title}" (p. ${ch.pageRange})?`,
+        optionsAr: rotated,
+        optionsEn: rotated,
+        correctIndex: correctIdx,
+        explanationAr: (ch.content || '').slice(0, 260) + '...',
+        explanationEn: `${ch.folderTitle} — ${(ch.content || '').slice(0, 220)}...`
+      };
+    });
+  }
+
+  function renderQuizzesTab() {
+    const el = document.getElementById('tabSectionQUIZZES');
+    if (!el) return;
+    const isAr = state.lang === 'ar';
+
+    if (!state.books.length) {
+      el.innerHTML = `<div class="apk-card"><div class="apk-card-title">${isAr ? 'جاري تحميل بنوك الأسئلة...' : 'Loading Quizzes...'}</div></div>`;
+      return;
+    }
+
+    if (!state.quiz.questions.length) {
+      const selectedBook = state.books.find(b => b.data.book.bookId === state.quiz.gradeId) || state.books[0];
+      const units = Array.from(new Set(
+        (selectedBook.data.folders || [])
+          .map(f => (f.category || '').trim())
+          .filter(c => c.startsWith('الوحدة'))
+      ));
+
+      el.innerHTML = `
+        <div class="apk-card">
+          <div style="text-align:center;">
+            <div style="font-size:28px;margin-bottom:4px;">🏆</div>
+            <div class="apk-card-title">${isAr ? 'عايز اختبار على أي صف؟' : 'Which Grade Would You Like a Quiz On?'}</div>
+            <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">
+              ${isAr ? 'اختر الصف الدراسي أولاً، وبعدها تقدر تختار الوحدة أو تبدأ الاختبار على طول' : 'Pick your grade first, then choose a unit or start right away'}
+            </p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${state.books.map(b => {
+              const sel = b.data.book.bookId === state.quiz.gradeId;
+              const label = isAr
+                ? (b.key === 'prep1' ? 'الصف الأول الإعدادي (أولى)' : b.key === 'prep2' ? 'الصف الثاني الإعدادي (ثانية)' : 'الصف الثالث الإعدادي (ثالثة)')
+                : `${b.shortEn} Social Studies`;
+              return `<button type="button" class="apk-grade-btn ${sel ? 'selected' : ''}" data-quiz-grade="${b.data.book.bookId}">
+                <span>${label}</span><span>${sel ? '✓' : '○'}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          <div style="font-size:12px;font-weight:700;color:var(--cyan-accent);">${isAr ? 'اختيار الوحدة (اختياري):' : 'Choose a Unit (Optional):'}</div>
+          <div class="apk-chip-scroll">
+            <button type="button" class="apk-unit-chip ${state.quiz.unitCat === null ? 'selected' : ''}" data-quiz-unit="">${isAr ? 'كل الوحدات' : 'All Units'}</button>
+            ${units.map(u => `<button type="button" class="apk-unit-chip ${state.quiz.unitCat === u ? 'selected' : ''}" data-quiz-unit="${u}">${u}</button>`).join('')}
+          </div>
+          <button type="button" class="apk-primary-btn" id="startQuizNowBtn">✨ ${isAr ? 'ابدأ الاختبار الآن' : 'Start Quiz Now'}</button>
+        </div>
+      `;
+
+      el.querySelectorAll('[data-quiz-grade]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.quiz.gradeId = btn.dataset.quizGrade;
+          state.quiz.unitCat = null;
+          renderQuizzesTab();
+        });
+      });
+      el.querySelectorAll('[data-quiz-unit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.quiz.unitCat = btn.dataset.quizUnit || null;
+          renderQuizzesTab();
+        });
+      });
+      document.getElementById('startQuizNowBtn').addEventListener('click', () => {
+        state.quiz.questions = buildQuestionsFromBook(selectedBook, state.quiz.unitCat);
+        state.quiz.index = 0;
+        state.quiz.selected = -1;
+        state.quiz.completed = false;
+        renderQuizzesTab();
+      });
+      return;
+    }
+
+    const qs = state.quiz.questions;
+    const q = qs[state.quiz.index];
+    const answered = state.quiz.selected !== -1;
+
+    if (state.quiz.completed) {
+      el.innerHTML = `
+        <div class="apk-card" style="text-align:center;align-items:center;">
+          <div style="font-size:40px;">🏆</div>
+          <div class="apk-card-title">${isAr ? 'أحسنت! أكملت اختبار الكتاب' : 'Well Done! Book Quiz Complete'}</div>
+          <div style="font-size:14px;font-weight:800;color:var(--gold-soft);">${isAr ? `مجموع نقاطك: ${state.xpScore} XP` : `Your Score: ${state.xpScore} XP`}</div>
+          <button type="button" class="apk-primary-btn" id="retryQuizBtn">${isAr ? 'إعادة الاختبار' : 'Retry Quiz'}</button>
+          <button type="button" class="apk-outline-btn" id="changeGradeQuizBtn">${isAr ? 'تغيير الصف' : 'Change Grade'}</button>
+        </div>
+      `;
+      document.getElementById('retryQuizBtn').addEventListener('click', () => {
+        state.quiz.index = 0; state.quiz.selected = -1; state.quiz.completed = false; renderQuizzesTab();
+      });
+      document.getElementById('changeGradeQuizBtn').addEventListener('click', () => {
+        state.quiz.questions = []; renderQuizzesTab();
+      });
+      return;
+    }
+
+    el.innerHTML = `
+      <div class="apk-card-header">
+        <span class="apk-card-title">🏆 ${isAr ? 'اختبارات المنهج' : 'Curriculum Quizzes'}</span>
+        <button type="button" class="apk-unit-chip" id="changeGradeQuizBtn">${isAr ? 'تغيير الصف' : 'Change Grade'}</button>
+      </div>
+      <div class="apk-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;">
+          <span class="badge-gold">📖 ${q.bookTitle.slice(0, 32)}</span>
+          <span class="badge-cyan">${q.pageRange}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-muted);">
+          <span>${isAr ? `السؤال ${state.quiz.index + 1} من ${qs.length}` : `Question ${state.quiz.index + 1} of ${qs.length}`}</span>
+          <strong style="color:var(--gold-primary);">${state.xpScore} XP</strong>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${Math.round(((state.quiz.index + 1) / qs.length) * 100)}%;"></div></div>
+        <div style="font-size:14.5px;font-weight:700;line-height:1.55;white-space:pre-wrap;">${isAr ? q.questionAr : q.questionEn}</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${(isAr ? q.optionsAr : q.optionsEn).map((opt, idx) => {
+            let cls = '';
+            let icon = '○';
+            if (answered) {
+              if (idx === q.correctIndex) { cls = 'correct'; icon = '✓'; }
+              else if (idx === state.quiz.selected) { cls = 'wrong'; icon = '✕'; }
+            }
+            return `<button type="button" class="quiz-option-btn ${cls}" data-opt-idx="${idx}" ${answered ? 'disabled' : ''}>
+              <span>${opt}</span><span>${icon}</span>
+            </button>`;
+          }).join('')}
+        </div>
+        ${answered ? `
+          <div style="padding:10px;border-radius:12px;background:rgba(16,8,30,0.78);border:1px solid rgba(255,209,138,0.28);font-size:12px;line-height:1.5;color:var(--gold-soft);">
+            <strong>📚 ${q.bookTitle} (${q.pageRange})</strong><br>${isAr ? q.explanationAr : q.explanationEn}
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="apk-primary-btn" id="nextQuizBtn">${isAr ? 'التالي' : 'Next'}</button>
+            <button type="button" class="apk-outline-btn" id="askQuizBtn">${t('askAlphaGo')}</button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    document.getElementById('changeGradeQuizBtn').addEventListener('click', () => {
+      state.quiz.questions = []; renderQuizzesTab();
+    });
+    el.querySelectorAll('[data-opt-idx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.quiz.selected !== -1) return;
+        const chosen = parseInt(btn.dataset.optIdx, 10);
+        state.quiz.selected = chosen;
+        if (chosen === q.correctIndex) {
+          state.xpScore += 100;
+          localStorage.setItem('alpha_go_xp', String(state.xpScore));
+          showToast(isAr ? 'إجابة صحيحة! +100 XP' : 'Correct! +100 XP');
+        }
+        renderQuizzesTab();
+      });
+    });
+    const nextBtn = document.getElementById('nextQuizBtn');
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        if (state.quiz.index < qs.length - 1) {
+          state.quiz.index++;
+          state.quiz.selected = -1;
+        } else {
+          state.quiz.completed = true;
+        }
+        renderQuizzesTab();
+      });
+    }
+    const askBtn = document.getElementById('askQuizBtn');
+    if (askBtn) {
+      askBtn.addEventListener('click', () => {
+        switchTab('HOME');
+        submitMessage(isAr ? `اشرح لي بالتفصيل درس: ${q.optionsAr[q.correctIndex]}` : `Explain in detail: ${q.optionsAr[q.correctIndex]}`);
+      });
+    }
+  }
+
+  function renderVideosTab() {
+    const el = document.getElementById('tabSectionVIDEOS');
+    if (!el) return;
+    const isAr = state.lang === 'ar';
+    const book = state.books.find(b => b.key === state.videosGradeKey) || state.books[0];
+    if (!book) return;
+
+    const units = Array.from(new Set(
+      (book.data.folders || []).map(f => (f.category || '').trim()).filter(c => c.startsWith('الوحدة'))
+    ));
+    const folders = (book.data.folders || []).filter(f => !state.videosUnitCat || (f.category || '').trim() === state.videosUnitCat);
+
+    el.innerHTML = `
+      <div class="apk-card-header">
+        <span class="apk-card-title">🎬 ${isAr ? 'فيديوهات وشروحات الدروس' : 'Lesson Briefings'}</span>
+      </div>
+      <div class="apk-grade-tabs-3">
+        ${state.books.map(b => `<button type="button" class="apk-grade-pill ${b.key === state.videosGradeKey ? 'selected' : ''}" data-vid-grade="${b.key}">
+          ${isAr ? b.shortAr : b.shortEn}
+        </button>`).join('')}
+      </div>
+      <div class="apk-chip-scroll">
+        <button type="button" class="apk-unit-chip ${state.videosUnitCat === null ? 'selected' : ''}" data-vid-unit="">${isAr ? 'كل الوحدات' : 'All Units'}</button>
+        ${units.map(u => `<button type="button" class="apk-unit-chip ${state.videosUnitCat === u ? 'selected' : ''}" data-vid-unit="${u}">${u}</button>`).join('')}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        ${folders.map(f => `
+          <div class="video-row-card" data-vid-folder="${f.folderId}">
+            <div class="video-thumb-box">
+              <svg width="26" height="26" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:3px;">${f.folderTitle}</div>
+              <div style="font-size:11px;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${f.topicSummary || ''}</div>
+              <div style="display:flex;gap:6px;margin-top:5px;">
+                <span class="badge-cyan">${f.category}</span>
+                <span class="badge-gold">ص ${f.pageRange}</span>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    el.querySelectorAll('[data-vid-grade]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.videosGradeKey = btn.dataset.vidGrade;
+        state.videosUnitCat = null;
+        renderVideosTab();
+      });
+    });
+    el.querySelectorAll('[data-vid-unit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.videosUnitCat = btn.dataset.vidUnit || null;
+        renderVideosTab();
+      });
+    });
+    el.querySelectorAll('[data-vid-folder]').forEach(card => {
+      card.addEventListener('click', () => {
+        const folder = folders.find(x => x.folderId === card.dataset.vidFolder);
+        if (!folder) return;
+        switchTab('HOME');
+        submitMessage(isAr ? `اشرح لي ملخص درس: ${folder.folderTitle}` : `Explain the lesson: ${folder.folderTitle}`);
+      });
+    });
+  }
+
+  function renderLibraryTab() {
+    const el = document.getElementById('tabSectionLIBRARY');
+    if (!el) return;
+    const isAr = state.lang === 'ar';
+
+    el.innerHTML = `
+      <div class="apk-card-header">
+        <span class="apk-card-title">📚 ${isAr ? 'المكتبة والكتب الدراسية' : 'Study Books Library'}</span>
+        <span class="badge-gold">${state.books.length} ${isAr ? 'كتب' : 'Books'}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        ${state.books.map(b => {
+          const bk = b.data.book;
+          const chunksCount = (b.data.chunks || []).length;
+          return `
+            <div class="book-row-card" data-open-book="${bk.bookId}">
+              <div class="book-icon-box">📖</div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13.5px;font-weight:800;color:var(--gold-primary);margin-bottom:3px;">${bk.title}</div>
+                <div style="font-size:11px;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${bk.summary}</div>
+                <div style="display:flex;gap:6px;margin-top:6px;">
+                  <span class="badge-cyan">${b.shortAr}</span>
+                  <span class="badge-gold">${chunksCount} ${isAr ? 'درس وفقرة' : 'Sections'}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    el.querySelectorAll('[data-open-book]').forEach(card => {
+      card.addEventListener('click', () => openBookReader(card.dataset.openBook));
+    });
+  }
+
+  function openBookReader(bookId) {
+    const bookObj = state.books.find(b => b.data.book.bookId === bookId);
+    if (!bookObj) return;
+    const modal = document.getElementById('readerModal');
+    document.getElementById('readerBookTitle').textContent = bookObj.data.book.title;
+    const searchInput = document.getElementById('readerSearchInput');
+    searchInput.value = '';
+
+    function renderChunks(filterText = '') {
+      const f = filterText.trim().toLowerCase();
+      const chunks = (bookObj.data.chunks || []).filter(c =>
+        !f || `${c.title} ${c.content} ${c.folderTitle}`.toLowerCase().includes(f)
+      );
+      const body = document.getElementById('readerBody');
+      body.innerHTML = chunks.map(c => `
+        <div class="apk-card" style="padding:12px;">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+            <strong style="font-size:13px;color:var(--gold-primary);">${c.title}</strong>
+            <span class="badge-cyan">ص ${c.pageRange}</span>
+          </div>
+          <div style="font-size:12px;color:var(--gold-soft);line-height:1.6;white-space:pre-wrap;">${c.content}</div>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <button type="button" class="apk-unit-chip" data-listen-chunk="${c.chunkId}">🔊 ${t('listen')}</button>
+            <button type="button" class="apk-unit-chip selected" data-ask-chunk="${c.chunkId}">✨ ${t('askAlphaGo')}</button>
+          </div>
+        </div>
+      `).join('');
+
+      body.querySelectorAll('[data-listen-chunk]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ch = chunks.find(x => x.chunkId === btn.dataset.listenChunk);
+          if (ch) speakText(`${ch.title}. ${ch.content}`);
+        });
+      });
+      body.querySelectorAll('[data-ask-chunk]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ch = chunks.find(x => x.chunkId === btn.dataset.askChunk);
+          if (ch) {
+            modal.classList.remove('open');
+            switchTab('HOME');
+            submitMessage(state.lang === 'ar' ? `لخص واشرح لي: ${ch.title}` : `Summarize and explain: ${ch.title}`);
+          }
+        });
+      });
+    }
+
+    renderChunks();
+    searchInput.oninput = () => renderChunks(searchInput.value);
+    modal.classList.add('open');
+  }
+
+  /* ---------------------------------------------------------
+     2. ANIMATED DEEP RESEARCH, IMAGE SCAN & AUDIO SPECTRUM
+     --------------------------------------------------------- */
+  function togglePlusMenu() {
+    state.isPlusMenuOpen = !state.isPlusMenuOpen;
+    document.getElementById('plusMenuPopover').classList.toggle('visible', state.isPlusMenuOpen);
+    document.getElementById('plusToggleBtn').classList.toggle('open', state.isPlusMenuOpen);
+  }
+
+  document.getElementById('plusToggleBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    togglePlusMenu();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.plus-wrap') && state.isPlusMenuOpen) {
+      togglePlusMenu();
+    }
+  });
+
+  function ensureMobileChatActive() {
+    document.body.classList.add('mobile-chat-active');
+    switchTab('HOME');
+  }
+
+  function triggerDeepResearchAnimation() {
+    if (state.isPlusMenuOpen) togglePlusMenu();
+    ensureMobileChatActive();
+    const isAr = state.lang === 'ar';
+    const query = promptInput.value.trim() || (isAr ? 'مظاهر الحضارة المصرية القديمة وعصر بناة الأهرام' : 'Ancient Egyptian Civilization & Old Kingdom');
+    promptInput.value = '';
+
+    const card = document.createElement('div');
+    card.className = 'anim-card';
+    card.innerHTML = `
+      <div class="anim-head">
+        <span class="anim-badge"><span class="radar-rings"></span> ${t('deepResearch')}</span>
+        <span class="anim-pct">18%</span>
+      </div>
+      <div class="research-steps">
+        <span class="step-pill active" data-step="1">${isAr ? '1. فهرسة الكتب' : '1. Indexing'}</span>
+        <span class="step-pill" data-step="2">${isAr ? '2. مطابقة الفصول' : '2. Cross-Referencing'}</span>
+        <span class="step-pill" data-step="3">${isAr ? '3. تلخيص الإجابة' : '3. Synthesizing'}</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:18%;"></div></div>
+      <div class="anim-desc">${isAr ? `جاري البحث في كتب المنهج عن <strong>"${query}"</strong>...` : `Searching Alpha Go curriculum archives for <strong>"${query}"</strong>...`}</div>
+    `;
+    chatFeed.appendChild(card);
+    scrollChatToBottom();
+
+    const fill = card.querySelector('.progress-fill');
+    const pct = card.querySelector('.anim-pct');
+    const desc = card.querySelector('.anim-desc');
+    const radar = card.querySelector('.radar-rings');
+    const steps = card.querySelectorAll('.step-pill');
+
+    setTimeout(() => {
+      fill.style.width = '64%';
+      pct.textContent = '64%';
+      steps.forEach(s => s.classList.toggle('active', s.dataset.step === '2'));
+      desc.textContent = isAr ? 'مطابقة الدروس والصفحات والشخصيات التاريخية...' : 'Cross-referencing curriculum chapters & historical dates...';
+      scrollChatToBottom();
+    }, 620);
+
+    setTimeout(async () => {
+      fill.style.width = '100%';
+      pct.textContent = isAr ? 'مكتمل ✓' : 'Complete ✓';
+      steps.forEach(s => s.classList.add('active'));
+      radar.classList.add('done');
+      desc.innerHTML = isAr
+        ? `<strong>اكتمل البحث العميق:</strong> تم استخراج أفضل النتائج الموثقة لـ <em>"${query}"</em>.`
+        : `<strong>Deep Research Complete:</strong> Compiled curriculum-grounded insights for <em>"${query}"</em>.`;
+      const reply = await generateAlphaGoReply(query, true);
+      appendAiMessage(reply);
+      scrollChatToBottom();
+    }, 1450);
+  }
+
+  function triggerImageAnalysisUpload() {
+    if (state.isPlusMenuOpen) togglePlusMenu();
+    imageFileInput.click();
+  }
+
+  imageFileInput.addEventListener('change', () => {
+    const file = imageFileInput.files && imageFileInput.files[0];
+    if (!file) return;
+    ensureMobileChatActive();
+    const isAr = state.lang === 'ar';
+
+    const userBubble = document.createElement('div');
+    userBubble.className = 'msg-user';
+    userBubble.textContent = isAr ? `تم رفع صورة: ${file.name}` : `Image uploaded: ${file.name}`;
+    chatFeed.appendChild(userBubble);
+
+    const previewUrl = URL.createObjectURL(file);
+    const card = document.createElement('div');
+    card.className = 'anim-card';
+    card.innerHTML = `
+      <div class="anim-head">
+        <span class="anim-badge"><span class="radar-rings"></span> ${t('imgAnalysis')}</span>
+        <span class="anim-pct">24%</span>
+      </div>
+      <div class="image-scan-box">
+        <div class="image-scan-thumb">
+          <img src="${previewUrl}" alt="Uploaded preview">
+          <div class="scan-laser-h"></div>
+          <div class="scan-laser-v"></div>
+        </div>
+        <span style="font-size:11.5px;color:#ffe3b0;font-weight:600;line-height:1.45;">
+          ${isAr ? `مسح التفاصيل والرموز التاريخية في <strong>${file.name}</strong>...` : `Scanning contours & historical details in <strong>${file.name}</strong>...`}
+        </span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:24%;"></div></div>
+      <div class="anim-desc">${isAr ? 'استخراج العناصر البصرية وتحليلها...' : 'Extracting visual features and optical patterns...'}</div>
+    `;
+    chatFeed.appendChild(card);
+    scrollChatToBottom();
+
+    const fill = card.querySelector('.progress-fill');
+    const pct = card.querySelector('.anim-pct');
+    const desc = card.querySelector('.anim-desc');
+    const radar = card.querySelector('.radar-rings');
+    const laserH = card.querySelector('.scan-laser-h');
+    const laserV = card.querySelector('.scan-laser-v');
+
+    setTimeout(() => {
+      fill.style.width = '76%';
+      pct.textContent = '76%';
+      desc.textContent = isAr ? 'تحليل المعالم والنصوص الظاهرة...' : 'Mapping visual structures and historical symbolism...';
+      scrollChatToBottom();
+    }, 650);
+
+    setTimeout(() => {
+      fill.style.width = '100%';
+      pct.textContent = isAr ? 'تم التحليل ✓' : 'Analyzed ✓';
+      laserH.style.display = 'none';
+      laserV.style.display = 'none';
+      radar.classList.add('done');
+      desc.innerHTML = isAr
+        ? `<strong>اكتمل تحليل الصورة (${file.name}):</strong> يمكنك الآن سؤال ألفا جو عن أي جزء في هذه الصورة.`
+        : `<strong>Image Analysis Complete (${file.name}):</strong> Visual scan finished. Ask Alpha Go any question about this image.`;
+      scrollChatToBottom();
+    }, 1550);
+
+    imageFileInput.value = '';
+  });
+
+  function triggerAudioAnalysisUpload() {
+    if (state.isPlusMenuOpen) togglePlusMenu();
+    audioFileInput.click();
+  }
+
+  audioFileInput.addEventListener('change', () => {
+    const file = audioFileInput.files && audioFileInput.files[0];
+    if (!file) return;
+    ensureMobileChatActive();
+    const isAr = state.lang === 'ar';
+
+    const barsHtml = Array.from({ length: 18 }, () => '<span class="spec-bar"></span>').join('');
+    const card = document.createElement('div');
+    card.className = 'anim-card';
+    card.innerHTML = `
+      <div class="anim-head">
+        <span class="anim-badge"><span class="radar-rings"></span> ${t('audioAnalysis')}</span>
+        <span class="anim-pct">30%</span>
+      </div>
+      <div class="audio-spectrum">${barsHtml}</div>
+      <div class="progress-track"><div class="progress-fill" style="width:30%;"></div></div>
+      <div class="anim-desc">${isAr ? `تحليل الترددات الصوتية في <strong>${file.name}</strong>...` : `Analyzing acoustic frequencies in <strong>${file.name}</strong>...`}</div>
+    `;
+    chatFeed.appendChild(card);
+    scrollChatToBottom();
+
+    const fill = card.querySelector('.progress-fill');
+    const pct = card.querySelector('.anim-pct');
+    const desc = card.querySelector('.anim-desc');
+    const radar = card.querySelector('.radar-rings');
+    const spec = card.querySelector('.audio-spectrum');
+
+    setTimeout(() => {
+      fill.style.width = '78%';
+      pct.textContent = '78%';
+      desc.textContent = isAr ? 'تفريغ النبرة الصوتية والمقاطع الكلامية...' : 'Transcribing vocal cadence and harmonic peaks...';
+      scrollChatToBottom();
+    }, 650);
+
+    setTimeout(() => {
+      fill.style.width = '100%';
+      pct.textContent = isAr ? 'مكتمل ✓' : 'Complete ✓';
+      spec.classList.add('settled');
+      radar.classList.add('done');
+      desc.innerHTML = isAr
+        ? `<strong>اكتمل تحليل الصوت (${file.name}):</strong> الموجة الصوتية جاهزة للاستفسار.`
+        : `<strong>Audio Analysis Complete (${file.name}):</strong> Waveform decoded and ready for your prompt.`;
+      scrollChatToBottom();
+    }, 1550);
+
+    audioFileInput.value = '';
+  });
+
+  document.getElementById('popDeepResearchBtn').addEventListener('click', triggerDeepResearchAnimation);
+  document.getElementById('barDeepResearchBtn').addEventListener('click', triggerDeepResearchAnimation);
+  document.getElementById('popImageAnalysisBtn').addEventListener('click', triggerImageAnalysisUpload);
+  document.getElementById('barImageAnalysisBtn').addEventListener('click', triggerImageAnalysisUpload);
+  document.getElementById('popAudioAnalysisBtn').addEventListener('click', triggerAudioAnalysisUpload);
+
+  /* ---------------------------------------------------------
+     3. CHAT SUBMISSION (LIVE GEMINI API + OFFLINE CURRICULUM RAG)
+     --------------------------------------------------------- */
+  async function generateAlphaGoReply(userText, forceRag = false) {
+    const isAr = state.lang === 'ar';
+    const ragHits = (state.deepSearch || forceRag) ? findBestRagChunks(userText, 3) : [];
+    const ragContext = ragHits.map(h => `[${h.bookTitle} • ص ${h.chunk.pageRange}] ${h.chunk.title}:\n${h.chunk.content}`).join('\n\n');
+
+    if (state.geminiKey.trim().length > 10) {
+      try {
+        const sysPrompt = isAr
+          ? 'أنت ألفا جو (Alpha Go)، معلم التاريخ الذكي للمرحلة الإعدادية في مصر. أجب بوضوح وتشويق، واستند إلى مقتطفات المنهج إن وُجدت مع ذكر اسم الكتاب ورقم الصفحة.'
+          : 'You are Alpha Go, an engaging AI History Tutor for Egyptian Preparatory students. Cite provided curriculum book pages clearly.';
+        const fullPrompt = ragContext
+          ? `${sysPrompt}\n\nCurriculum Context:\n${ragContext}\n\nStudent Question: ${userText}`
+          : `${sysPrompt}\n\nStudent Question: ${userText}`;
+
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey.trim())}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: fullPrompt }] }] })
+          }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const out = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (out) return out.trim();
+        }
+      } catch (e) {
+        console.warn('Gemini REST fallback to local RAG:', e);
+      }
+    }
+
+    if (ragHits.length > 0) {
+      const top = ragHits[0];
+      return isAr
+        ? `📖 من كتاب «${top.bookTitle}» (ص ${top.chunk.pageRange}) — ${top.chunk.title}:\n\n${top.chunk.content}`
+        : `📖 From "${top.bookTitle}" (p. ${top.chunk.pageRange}) — ${top.chunk.title}:\n\n${top.chunk.content}`;
+    }
+
+    return isAr
+      ? `أهلاً بك! سؤالك «${userText}» مسجّل مع ألفا جو. جرّب استخدام كلمات من دروس التاريخ (مثل: مينا، زوسر، حتشبسوت، رمسيس الثاني، صلاح الدين، الحملة الفرنسية، محمد علي) أو أضف مفتاح Gemini API من الإعدادات لإجابات شاملة في كل المواد!`
+      : `Alpha Go received: "${userText}". Try keywords from Egyptian History (Mena, Zoser, Hatshepsut, Ramses II, Salah El-Din, Muhammad Ali), or add your Gemini API key in Settings for full generative answers!`;
+  }
+
+  function appendAiMessage(replyText) {
+    const aiBubble = document.createElement('div');
+    aiBubble.className = 'msg-ai';
+
+    const textSpan = document.createElement('div');
+    textSpan.textContent = replyText;
+    aiBubble.appendChild(textSpan);
+
+    const actions = document.createElement('div');
+    actions.className = 'msg-ai-actions';
+    actions.innerHTML = `<span>Alpha Go AI</span>`;
+
+    const speakBtn = document.createElement('button');
+    speakBtn.type = 'button';
+    speakBtn.className = 'msg-speak-btn';
+    speakBtn.textContent = `🔊 ${t('listen')}`;
+    speakBtn.addEventListener('click', () => speakText(replyText));
+    actions.appendChild(speakBtn);
+
+    aiBubble.appendChild(actions);
+    chatFeed.appendChild(aiBubble);
+    scrollChatToBottom();
+  }
+
+  async function submitMessage(overrideText) {
+    const text = (typeof overrideText === 'string' ? overrideText : promptInput.value).trim();
+    if (!text) return;
+    ensureMobileChatActive();
+
+    const userBubble = document.createElement('div');
+    userBubble.className = 'msg-user';
+    userBubble.textContent = text;
+    chatFeed.appendChild(userBubble);
+    if (typeof overrideText !== 'string') promptInput.value = '';
+    scrollChatToBottom();
+
+    explorerAura.classList.add('excited');
+    setTimeout(() => explorerAura.classList.remove('excited'), 650);
+
+    const reply = await generateAlphaGoReply(text);
+    appendAiMessage(reply);
+  }
+
+  document.getElementById('sendBtn').addEventListener('click', () => submitMessage());
+  promptInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submitMessage();
+  });
+
+  document.querySelectorAll('[data-quick]').forEach(chip => {
+    chip.addEventListener('click', () => submitMessage(chip.dataset.quick));
+  });
+
+  /* ---------------------------------------------------------
+     4. SPEECH RECOGNITION & LIVE VOICE CALL OVERLAY
+     --------------------------------------------------------- */
+  function startVoiceRecognition(onResultCallback, buttonEl) {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      showToast(state.lang === 'ar' ? 'المتصفح لا يدعم الإملاء الصوتي' : 'Speech recognition unavailable here');
+      return;
+    }
+    const rec = new SpeechRec();
+    rec.lang = state.lang === 'ar' ? 'ar-EG' : 'en-US';
+    rec.interimResults = false;
+    buttonEl.classList.add('recording');
+    showToast(state.lang === 'ar' ? 'جاري الاستماع لصوتك...' : 'Listening...');
+    rec.onresult = (e) => {
+      const transcript = e.results?.[0]?.[0]?.transcript || '';
+      if (transcript) onResultCallback(transcript);
+    };
+    rec.onend = () => buttonEl.classList.remove('recording');
+    rec.onerror = () => buttonEl.classList.remove('recording');
+    rec.start();
+  }
+
+  document.getElementById('micBtn').addEventListener('click', (e) => {
+    startVoiceRecognition((transcript) => {
+      promptInput.value = transcript;
+      submitMessage(transcript);
+    }, e.currentTarget);
+  });
+
+  function openLiveVoiceOverlay() {
+    state.isVoiceCallActive = true;
+    voiceWaveBtn.classList.add('voice-active');
+    voiceWaveBtn.setAttribute('aria-pressed', 'true');
+    voiceCallHud.classList.add('active');
+
+    const overlay = document.getElementById('liveVoiceOverlay');
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    liveSeconds = 0;
+    clearInterval(liveTimerInterval);
+    liveTimerInterval = setInterval(() => {
+      liveSeconds++;
+      const mm = String(Math.floor(liveSeconds / 60)).padStart(2, '0');
+      const ss = String(liveSeconds % 60).padStart(2, '0');
+      document.getElementById('liveTimer').textContent = `${mm}:${ss}`;
+    }, 1000);
+    playRandomHiroClip();
+  }
+
+  function closeLiveVoiceOverlay() {
+    state.isVoiceCallActive = false;
+    voiceWaveBtn.classList.remove('voice-active');
+    voiceWaveBtn.setAttribute('aria-pressed', 'false');
+    voiceCallHud.classList.remove('active');
+    clearInterval(liveTimerInterval);
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    const overlay = document.getElementById('liveVoiceOverlay');
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  async function askInLiveCall(question) {
+    document.getElementById('liveTranscriptLine').textContent = question;
+    document.getElementById('liveSpeechLine').textContent = state.lang === 'ar' ? 'جاري البحث والتفكير...' : 'Thinking...';
+    const reply = await generateAlphaGoReply(question, true);
+    document.getElementById('liveSpeechLine').textContent = reply;
+    if (!isLiveMuted) speakText(reply);
+  }
+
+  voiceWaveBtn.addEventListener('click', openLiveVoiceOverlay);
+  document.getElementById('endVoiceHudBtn').addEventListener('click', closeLiveVoiceOverlay);
+  document.getElementById('liveCloseBtn').addEventListener('click', closeLiveVoiceOverlay);
+  document.getElementById('liveEndCallBtn').addEventListener('click', closeLiveVoiceOverlay);
+  document.getElementById('liveAvatarTap').addEventListener('click', playRandomHiroClip);
+  document.getElementById('liveStopSpeakBtn').addEventListener('click', () => {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    explorerAura.classList.remove('speaking');
+    showToast(state.lang === 'ar' ? 'تم إيقاف الصوت' : 'Speech stopped');
+  });
+  document.getElementById('liveMuteBtn').addEventListener('click', (e) => {
+    isLiveMuted = !isLiveMuted;
+    e.currentTarget.style.opacity = isLiveMuted ? '0.45' : '1';
+    if (isLiveMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  });
+  document.getElementById('liveLangBtn').addEventListener('click', () => {
+    state.lang = state.lang === 'ar' ? 'en' : 'ar';
+    applyLanguage();
+  });
+  document.getElementById('liveMicBtn').addEventListener('click', (e) => {
+    startVoiceRecognition((transcript) => askInLiveCall(transcript), e.currentTarget);
+  });
+  document.querySelectorAll('[data-live-q]').forEach(btn => {
+    btn.addEventListener('click', () => askInLiveCall(btn.dataset.liveQ));
+  });
+
+  /* ---------------------------------------------------------
+     5. MODALS: API KEY & 3D ARTIFACT GLB VIEWER
+     --------------------------------------------------------- */
+  function openApiKeyModal() {
+    document.getElementById('geminiKeyInput').value = state.geminiKey;
+    document.getElementById('apiKeyModal').classList.add('open');
+  }
+
+  document.getElementById('desktopAccountBtn').addEventListener('click', openApiKeyModal);
+  document.getElementById('mobileProfileBtn').addEventListener('click', openApiKeyModal);
+
+  document.getElementById('saveGeminiKeyBtn').addEventListener('click', () => {
+    state.geminiKey = document.getElementById('geminiKeyInput').value.trim();
+    localStorage.setItem('alpha_go_gemini_key', state.geminiKey);
+    updateKeyDots();
+    document.getElementById('apiKeyModal').classList.remove('open');
+    showToast(state.lang === 'ar' ? 'تم حفظ مفتاح Gemini' : 'Gemini API Key Saved');
+  });
+
+  document.getElementById('clearGeminiKeyBtn').addEventListener('click', () => {
+    state.geminiKey = '';
+    localStorage.removeItem('alpha_go_gemini_key');
+    document.getElementById('geminiKeyInput').value = '';
+    updateKeyDots();
+    showToast(state.lang === 'ar' ? 'تم مسح المفتاح' : 'Key Cleared');
+  });
+
+  document.querySelectorAll('[data-close-modal]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById(btn.dataset.closeModal).classList.remove('open');
+    });
+  });
+
+  document.getElementById('fullscreenBtn').addEventListener('click', async () => {
+    try {
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      else await document.exitFullscreen();
+    } catch (_) {
+      showToast('Fullscreen unavailable in this frame');
+    }
+  });
+
+  /* ---------------------------------------------------------
+     6. THREE.JS FRAMELESS 3D PEDESTAL & GLB ARTIFACT ENGINE
+     --------------------------------------------------------- */
+  let mainRenderer, mainScene, mainCamera, orbitRings = [];
+  function initMainThreeStage() {
+    const container = document.getElementById('glb-canvas-container');
+    if (!container || typeof THREE === 'undefined') return;
+    try {
+      mainScene = new THREE.Scene();
+      mainCamera = new THREE.PerspectiveCamera(42, container.clientWidth / Math.max(container.clientHeight, 1), 0.1, 100);
+      mainCamera.position.set(0, 1.35, 4.4);
+
+      mainRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      mainRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      mainRenderer.setSize(container.clientWidth, container.clientHeight);
+      container.appendChild(mainRenderer.domElement);
+
+      const amb = new THREE.AmbientLight(0xffe3b0, 1.25);
+      mainScene.add(amb);
+      const dir = new THREE.DirectionalLight(0xffd18a, 1.8);
+      dir.position.set(2, 4, 3);
+      mainScene.add(dir);
+
+      const ringGeo1 = new THREE.TorusGeometry(1.38, 0.018, 12, 72);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0xffd18a, transparent: true, opacity: 0.42 });
+      const ring1 = new THREE.Mesh(ringGeo1, ringMat);
+      ring1.rotation.x = Math.PI / 2.25;
+      ring1.position.y = -1.05;
+      mainScene.add(ring1);
+      orbitRings.push(ring1);
+
+      const ringGeo2 = new THREE.TorusGeometry(1.05, 0.012, 10, 64);
+      const ring2 = new THREE.Mesh(ringGeo2, new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.25 }));
+      ring2.rotation.x = Math.PI / 2.15;
+      ring2.position.y = -1.05;
+      mainScene.add(ring2);
+      orbitRings.push(ring2);
+
+      function animateThree() {
+        requestAnimationFrame(animateThree);
+        if (orbitRings[0]) orbitRings[0].rotation.z += 0.004;
+        if (orbitRings[1]) orbitRings[1].rotation.z -= 0.006;
+        mainRenderer.render(mainScene, mainCamera);
+      }
+      animateThree();
+    } catch (e) {
+      console.warn('Three.js backdrop fallback:', e);
+    }
+  }
+
+  let artRenderer, artScene, artCamera, artModelGroup;
+  function loadArtifactGlb(glbUrl) {
+    const wrap = document.getElementById('artifact3DCanvasWrap');
+    if (!wrap || typeof THREE === 'undefined') return;
+
+    if (!artRenderer) {
+      artScene = new THREE.Scene();
+      artCamera = new THREE.PerspectiveCamera(45, wrap.clientWidth / Math.max(wrap.clientHeight, 1), 0.1, 100);
+      artCamera.position.set(0, 0.8, 3.2);
+      artRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      artRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      artRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      wrap.appendChild(artRenderer.domElement);
+
+      artScene.add(new THREE.AmbientLight(0xfff0d0, 1.5));
+      const keyLight = new THREE.DirectionalLight(0xffd18a, 2.2);
+      keyLight.position.set(3, 4, 3);
+      artScene.add(keyLight);
+      artModelGroup = new THREE.Group();
+      artScene.add(artModelGroup);
+
+      let dragging = false, prevX = 0;
+      wrap.addEventListener('pointerdown', (e) => { dragging = true; prevX = e.clientX; });
+      window.addEventListener('pointerup', () => { dragging = false; });
+      window.addEventListener('pointermove', (e) => {
+        if (dragging && artModelGroup) {
+          artModelGroup.rotation.y += (e.clientX - prevX) * 0.012;
+          prevX = e.clientX;
+        }
+      });
+
+      (function loopArt() {
+        requestAnimationFrame(loopArt);
+        if (artModelGroup && !dragging) artModelGroup.rotation.y += 0.007;
+        artRenderer.render(artScene, artCamera);
+      })();
+    }
+
+    while (artModelGroup.children.length) artModelGroup.remove(artModelGroup.children[0]);
+    const loader = new GLTFLoader();
+    loader.load(glbUrl, (gltf) => {
+      const obj = gltf.scene;
+      const box = new THREE.Box3().setFromObject(obj);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z) || 1;
+      obj.position.sub(center);
+      obj.scale.setScalar(1.65 / maxDim);
+      artModelGroup.add(obj);
+    });
+  }
+
+  function openArtifactModal() {
+    document.getElementById('artifactModal').classList.add('open');
+    setTimeout(() => loadArtifactGlb('web-assets/models/great_pyramid.glb'), 60);
+  }
+
+  document.querySelectorAll('#artifactChipsRow .drawer-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#artifactChipsRow .drawer-chip').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      loadArtifactGlb(btn.dataset.glb);
+    });
+  });
+
+  /* ---------------------------------------------------------
+     7. MAIN & DRAWER STARRY GOLD CANVASES
+     --------------------------------------------------------- */
+  const mainCanvas = document.getElementById('mainBgCanvas');
+  const mainCtx = mainCanvas.getContext('2d');
+  let mainStars = [];
+
+  function resizeMainCanvas() {
+    const rect = appStage.getBoundingClientRect();
+    mainCanvas.width = rect.width || window.innerWidth;
+    mainCanvas.height = rect.height || window.innerHeight;
+    mainStars = Array.from({ length: 125 }, () => ({
+      x: Math.random() * mainCanvas.width,
+      y: Math.random() * mainCanvas.height,
+      r: Math.random() * 1.4 + 0.3,
+      a: Math.random() * 0.38 + 0.08
+    }));
+    const c = document.getElementById('glb-canvas-container');
+    if (mainRenderer && c) {
+      mainRenderer.setSize(c.clientWidth, Math.max(c.clientHeight, 1));
+      mainCamera.aspect = c.clientWidth / Math.max(c.clientHeight, 1);
+      mainCamera.updateProjectionMatrix();
+    }
+  }
+
+  function drawMainBg() {
+    mainCtx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
+    mainStars.forEach(s => {
+      mainCtx.fillStyle = `rgba(255, 228, 193, ${s.a})`;
+      mainCtx.beginPath();
+      mainCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      mainCtx.fill();
+    });
+    requestAnimationFrame(drawMainBg);
+  }
+
+  const drawerCanvas = document.getElementById('drawerBgCanvas');
+  const drawerCtx = drawerCanvas.getContext('2d');
+  let drawerStars = [];
+
+  function resizeDrawerCanvas() {
+    const rect = drawerPanel.getBoundingClientRect();
+    drawerCanvas.width = rect.width || 340;
+    drawerCanvas.height = rect.height || window.innerHeight;
+    drawerStars = Array.from({ length: 140 }, () => ({
+      x: Math.random() * drawerCanvas.width,
+      y: Math.random() * drawerCanvas.height,
+      r: Math.random() * 1.6 + 0.3,
+      a: Math.random() * 0.45 + 0.1
+    }));
+  }
+
+  function drawDrawerBg() {
+    drawerCtx.clearRect(0, 0, drawerCanvas.width, drawerCanvas.height);
+    const grad = drawerCtx.createRadialGradient(
+      drawerCanvas.width * 0.35, drawerCanvas.height * 0.38, 0,
+      drawerCanvas.width * 0.35, drawerCanvas.height * 0.38, drawerCanvas.width * 0.8
+    );
+    grad.addColorStop(0, 'rgba(130, 62, 120, 0.18)');
+    grad.addColorStop(1, 'transparent');
+    drawerCtx.fillStyle = grad;
+    drawerCtx.fillRect(0, 0, drawerCanvas.width, drawerCanvas.height);
+
+    drawerStars.forEach(s => {
+      drawerCtx.fillStyle = `rgba(255, 228, 193, ${s.a})`;
+      drawerCtx.beginPath();
+      drawerCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      drawerCtx.fill();
+    });
+    requestAnimationFrame(drawDrawerBg);
+  }
+
+  window.addEventListener('load', () => {
+    resizeMainCanvas();
+    resizeDrawerCanvas();
+    requestAnimationFrame(drawMainBg);
+    requestAnimationFrame(drawDrawerBg);
+    initMainThreeStage();
+    updateKeyDots();
+    applyLanguage();
+    loadCurriculumBooks();
+  });
+
+  window.addEventListener('resize', () => {
+    resizeMainCanvas();
+    resizeDrawerCanvas();
+  });
+})();
+</script>
+</body>
+</html>
