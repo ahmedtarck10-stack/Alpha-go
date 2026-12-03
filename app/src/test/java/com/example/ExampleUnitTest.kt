@@ -37,8 +37,7 @@ class ExampleUnitTest {
     @Test
     fun test3DArtifactsModelConfiguration() {
         val artifacts = com.example.data.model.RamsesArtifact.ALL_ARTIFACTS
-        assertEquals(5, artifacts.size)
-        assertTrue(artifacts.any { it.id == "ramses_statue" })
+        assertEquals(4, artifacts.size)
         assertTrue(artifacts.any { it.id == "great_pyramid" })
         assertTrue(artifacts.any { it.id == "golden_mask" })
         assertTrue(artifacts.any { it.id == "sacred_scarab" })

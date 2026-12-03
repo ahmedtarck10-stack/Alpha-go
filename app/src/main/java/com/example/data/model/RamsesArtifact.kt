@@ -21,19 +21,6 @@ data class RamsesArtifact(
     companion object {
         val ALL_ARTIFACTS = listOf(
             RamsesArtifact(
-                id = "ramses_statue",
-                titleAr = "تمثال رمسيس الثاني العظيم",
-                titleEn = "Colossus of Ramses II",
-                dynastyAr = "الأسرة التاسعة عشرة (1279–1213 ق.م)",
-                dynastyEn = "19th Dynasty (1279–1213 BCE)",
-                descriptionAr = "تمثال ملكي مهيب للملك رمسيس الثاني يرتدي غطاء النمس واللحية الفرعونية، حاملاً صولجان العظمة والإمبراطورية المصرية في أوج مجدها.",
-                descriptionEn = "Majestic royal colossus of King Ramses II wearing the striped Nemes headdress and royal beard, personifying the peak of Egyptian imperial might.",
-                factAr = "حكم رمسيس الثاني مصر لمدة 66 عاماً، وخاض معركة قادش التاريخية، وشيّد معبدي أبو سمبل وصرح الرامسيوم الخالد.",
-                factEn = "Ramses II reigned for 66 years, fought the Battle of Kadesh, and erected the immortal temples of Abu Simbel and the Ramesseum.",
-                modelPath = "models/ramses_statue.glb",
-                iconEmoji = "👑"
-            ),
-            RamsesArtifact(
                 id = "great_pyramid",
                 titleAr = "هرم خوفو الأكبر بالجيزة",
                 titleEn = "The Great Pyramid of Giza",

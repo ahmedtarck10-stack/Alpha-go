@@ -284,7 +284,7 @@ private fun FilamentArtifactViewport(
         if (!modelAssetPath.isNullOrBlank()) {
             candidatePaths.add(modelAssetPath)
         }
-        candidatePaths.add("models/Ramses.final.glb")
+        candidatePaths.add("models/sample_boy_rigged.glb")
 
         for (path in candidatePaths.distinct()) {
             try {

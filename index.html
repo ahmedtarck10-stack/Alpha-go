@@ -2766,12 +2766,11 @@ button {
       <button type="button" class="drawer-close-circle" style="width:34px;height:34px;" data-close-modal="artifactModal">✕</button>
     </div>
     <div class="apk-chip-scroll" id="artifactChipsRow">
-      <button type="button" class="drawer-chip selected" data-glb="web-assets/models/Ramses.final.glb">المجسم الرئيسي 3D</button>
+      <button type="button" class="drawer-chip selected" data-glb="web-assets/models/sample_boy_rigged.glb">ألفا جو 3D</button>
       <button type="button" class="drawer-chip" data-glb="web-assets/models/great_pyramid.glb">الهرم الأكبر</button>
       <button type="button" class="drawer-chip" data-glb="web-assets/models/golden_mask.glb">القناع الذهبي</button>
       <button type="button" class="drawer-chip" data-glb="web-assets/models/eye_of_horus.glb">عين حورس</button>
       <button type="button" class="drawer-chip" data-glb="web-assets/models/sacred_scarab.glb">الجعران المقدس</button>
-      <button type="button" class="drawer-chip" data-glb="web-assets/models/ramses_statue.glb">تمثال رمسيس</button>
     </div>
     <div id="artifact3DCanvasWrap" style="width:100%;height:320px;border-radius:18px;background:radial-gradient(circle,#361b52 0%,#140822 100%);border:1px solid var(--gold-border);position:relative;overflow:hidden;"></div>
     <p id="artifactDesc" style="font-size:12.5px;color:var(--text-muted);line-height:1.5;">اسحب لتدوير المجسم الأثري ثلاثي الأبعاد مباشرة من أصول Alpha Go.</p>
@@ -4114,7 +4113,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   /* ---------------------------------------------------------
      6. THREE.JS FRAMELESS 3D CHARACTER & GLB ARTIFACT ENGINE
      --------------------------------------------------------- */
-  const CHARACTER_GLB_URL = 'web-assets/models/Ramses.final.glb';
+  const CHARACTER_GLB_URL = 'web-assets/models/sample_boy_rigged.glb';
   let cachedCharacterBufferPromise = null;
 
   function fetchCharacterGlbBuffer() {
@@ -4162,6 +4161,40 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     return { wrapper, morphMeshes };
   }
 
+  function createCharacterClipController(sceneRoot, animations) {
+    if (!animations || animations.length === 0) return null;
+    const mixer = new THREE.AnimationMixer(sceneRoot);
+    const findClip = (names) => {
+      for (const n of names) {
+        const found = animations.find(c => c.name === n);
+        if (found) return found;
+      }
+      return animations[0];
+    };
+    const idleClip = findClip(['Idle_Normal', 'Idle', 'Idle_Relaxed']);
+    const speakClip = findClip(['Explain_OpenHands', 'Explain_Teacher', 'Wave_Hello', 'Wave']);
+    const excitedClip = findClip(['Wave_Hello', 'Happy_Clap', 'Celebrate_Correct_Answer', 'Clap', 'Wave']);
+    const actions = {
+      idle: mixer.clipAction(idleClip),
+      speaking: mixer.clipAction(speakClip),
+      excited: mixer.clipAction(excitedClip),
+    };
+    let currentKey = 'idle';
+    actions.idle.reset().play();
+    return {
+      update(dt, mode) {
+        if (mode !== currentKey && actions[mode]) {
+          const prev = actions[currentKey];
+          const next = actions[mode];
+          next.reset().fadeIn(0.28).play();
+          if (prev && prev !== next) prev.fadeOut(0.28);
+          currentKey = mode;
+        }
+        mixer.update(dt);
+      }
+    };
+  }
+
   function setupRoyalThreeLights(scene) {
     scene.add(new THREE.HemisphereLight(0xfff5e4, 0x3a1c5c, 1.45));
     scene.add(new THREE.AmbientLight(0xffffff, 0.65));
@@ -4195,21 +4228,39 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     if (!morphMeshes || morphMeshes.length === 0) return;
     const isSpeaking = explorerAura.classList.contains('speaking');
     const isExcited = explorerAura.classList.contains('excited');
-    const mouthVal = isSpeaking
-      ? Math.max(0.14, Math.min(0.95, 0.48 + Math.sin(elapsedSec * 17.5) * 0.34 + Math.sin(elapsedSec * 9.3) * 0.14))
+    const blinkCycle = elapsedSec % 3.7;
+    const blinkVal = blinkCycle < 0.14 ? Math.sin((blinkCycle / 0.14) * Math.PI) : 0;
+
+    const jawVal = isSpeaking
+      ? Math.max(0.08, Math.min(0.85, 0.36 + Math.sin(elapsedSec * 16.5) * 0.28 + Math.sin(elapsedSec * 8.4) * 0.16))
       : 0;
-    const handVal = isSpeaking
-      ? Math.max(0.35, Math.min(0.98, 0.78 + Math.sin(elapsedSec * 3.4) * 0.16))
-      : (isExcited ? 0.85 : 0);
+    const aaVal = isSpeaking ? Math.max(0, Math.sin(elapsedSec * 11.2) * 0.55) : 0;
+    const oVal = isSpeaking ? Math.max(0, Math.cos(elapsedSec * 9.1) * 0.45) : 0;
+    const eVal = isSpeaking ? Math.max(0, Math.sin(elapsedSec * 14.3 + 1.2) * 0.42) : 0;
+    const ppVal = isSpeaking ? Math.max(0, -Math.sin(elapsedSec * 16.5) * 0.35) : 0;
+    const smileVal = isExcited ? 0.82 : (isSpeaking ? 0.38 : 0.24);
+    const browVal = isExcited ? 0.55 : (isSpeaking ? 0.26 + Math.sin(elapsedSec * 3.1) * 0.12 : 0.10);
 
     for (const mesh of morphMeshes) {
       const inf = mesh.morphTargetInfluences;
-      if (inf.length >= 1) inf[0] = mouthVal;
-      if (inf.length >= 2) inf[1] = handVal;
+      const dict = mesh.morphTargetDictionary || {};
+      const setTarget = (name, fallbackIdx, val) => {
+        const idx = dict[name] !== undefined ? dict[name] : fallbackIdx;
+        if (idx >= 0 && idx < inf.length) inf[idx] = val;
+      };
+      setTarget('jawOpen', 0, jawVal);
+      setTarget('viseme_aa', 1, aaVal);
+      setTarget('viseme_O', 2, oVal);
+      setTarget('viseme_E', 3, eVal);
+      setTarget('viseme_PP', 4, ppVal);
+      setTarget('mouthSmile', 5, smileVal);
+      setTarget('browInnerUp', 6, browVal);
+      setTarget('eyeBlinkLeft', 8, blinkVal);
+      setTarget('eyeBlinkRight', 9, blinkVal);
     }
   }
 
-  let mainRenderer, mainScene, mainCamera, mainPivot, mainMorphMeshes = [], orbitRings = [];
+  let mainRenderer, mainScene, mainCamera, mainPivot, mainMorphMeshes = [], mainClipCtrl = null, orbitRings = [];
   let mainTargetRotY = 0, mainTargetRotX = 0, mainCurrentRotY = 0, mainCurrentRotX = 0;
 
   function updateMainCameraFraming() {
@@ -4299,10 +4350,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       fetchCharacterGlbBuffer()
         .then(buf => new Promise((resolve, reject) => loader.parse(buf.slice(0), 'web-assets/models/', resolve, reject)))
         .then(gltf => {
-          const { wrapper, morphMeshes } = hardenAndCenterGlbScene(gltf.scene, 2.02, -Math.PI / 2);
+          const { wrapper, morphMeshes } = hardenAndCenterGlbScene(gltf.scene, 2.15, 0);
           mainPivot.clear();
           mainPivot.add(wrapper);
           mainMorphMeshes = morphMeshes;
+          mainClipCtrl = createCharacterClipController(gltf.scene, gltf.animations);
           stageArea.classList.add('glb-loaded');
           if (loadBadge) loadBadge.style.display = 'none';
           updateMainCameraFraming();
@@ -4313,9 +4365,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         });
 
       const clock = new THREE.Clock();
+      let mainElapsed = 0;
       function animateThree() {
         requestAnimationFrame(animateThree);
-        const t = clock.getElapsedTime();
+        const dt = Math.min(clock.getDelta(), 0.05);
+        mainElapsed += dt;
+        const t = mainElapsed;
         if (orbitRings[0]) orbitRings[0].rotation.z += 0.004;
         if (orbitRings[1]) orbitRings[1].rotation.z -= 0.006;
 
@@ -4323,9 +4378,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         mainCurrentRotX += (mainTargetRotX - mainCurrentRotX) * 0.14;
 
         if (mainPivot) {
+          const isSpeaking = explorerAura.classList.contains('speaking');
           const isExcited = explorerAura.classList.contains('excited');
-          const idleSway = Math.sin(t * 1.15) * 0.055;
-          const bobY = Math.sin(t * 2.1) * 0.022 + (isExcited ? Math.abs(Math.sin(t * 9.5)) * 0.11 : 0);
+          const mode = isSpeaking ? 'speaking' : (isExcited ? 'excited' : 'idle');
+          if (mainClipCtrl) mainClipCtrl.update(dt, mode);
+          const idleSway = Math.sin(t * 1.15) * 0.04;
+          const bobY = Math.sin(t * 2.1) * 0.014;
           mainPivot.rotation.y = mainCurrentRotY + idleSway;
           mainPivot.rotation.x = mainCurrentRotX;
           mainPivot.position.y = bobY;
@@ -4341,7 +4399,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     }
   }
 
-  let liveRenderer, liveScene, liveCamera, livePivot, liveMorphMeshes = [], liveThreeReady = false;
+  let liveRenderer, liveScene, liveCamera, livePivot, liveMorphMeshes = [], liveClipCtrl = null, liveThreeReady = false;
   let liveTargetRotY = 0, liveCurrentRotY = 0;
 
   function updateLiveCameraFraming() {
@@ -4400,24 +4458,31 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       fetchCharacterGlbBuffer()
         .then(buf => new Promise((resolve, reject) => loader.parse(buf.slice(0), 'web-assets/models/', resolve, reject)))
         .then(gltf => {
-          const { wrapper, morphMeshes } = hardenAndCenterGlbScene(gltf.scene, 2.02, -Math.PI / 2);
+          const { wrapper, morphMeshes } = hardenAndCenterGlbScene(gltf.scene, 2.15, 0);
           livePivot.clear();
           livePivot.add(wrapper);
           liveMorphMeshes = morphMeshes;
+          liveClipCtrl = createCharacterClipController(gltf.scene, gltf.animations);
           stageEl.classList.add('glb-loaded');
           updateLiveCameraFraming();
         })
         .catch(err => console.warn('Live GLB fallback:', err));
 
       const liveClock = new THREE.Clock();
+      let liveElapsed = 0;
       (function loopLive() {
         requestAnimationFrame(loopLive);
+        const dt = Math.min(liveClock.getDelta(), 0.05);
         if (!state.isVoiceCallActive) return;
-        const t = liveClock.getElapsedTime();
+        liveElapsed += dt;
+        const t = liveElapsed;
         liveCurrentRotY += (liveTargetRotY - liveCurrentRotY) * 0.14;
         if (livePivot) {
-          livePivot.rotation.y = liveCurrentRotY + Math.sin(t * 1.2) * 0.06;
-          livePivot.position.y = Math.sin(t * 2.2) * 0.024;
+          const isSpeaking = explorerAura.classList.contains('speaking');
+          const isExcited = explorerAura.classList.contains('excited');
+          if (liveClipCtrl) liveClipCtrl.update(dt, isSpeaking ? 'speaking' : (isExcited ? 'excited' : 'idle'));
+          livePivot.rotation.y = liveCurrentRotY + Math.sin(t * 1.2) * 0.04;
+          livePivot.position.y = Math.sin(t * 2.2) * 0.014;
           applyMorphDynamics(liveMorphMeshes, t);
         }
         liveRenderer.render(liveScene, liveCamera);
@@ -4427,7 +4492,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     }
   }
 
-  let artRenderer, artScene, artCamera, artModelGroup;
+  let artRenderer, artScene, artCamera, artModelGroup, artClipCtrl = null;
   function updateArtCameraFraming() {
     const wrap = document.getElementById('artifact3DCanvasWrap');
     if (!artRenderer || !artCamera || !wrap) return;
@@ -4470,22 +4535,28 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         }
       });
 
+      const artClock = new THREE.Clock();
       (function loopArt() {
         requestAnimationFrame(loopArt);
+        const dt = Math.min(artClock.getDelta(), 0.05);
+        if (artClipCtrl) artClipCtrl.update(dt, 'idle');
         if (artModelGroup && !dragging) artModelGroup.rotation.y += 0.007;
         artRenderer.render(artScene, artCamera);
       })();
     }
 
     updateArtCameraFraming();
+    artClipCtrl = null;
     while (artModelGroup.children.length) artModelGroup.remove(artModelGroup.children[0]);
     const loader = new GLTFLoader();
     loader.load(
       glbUrl,
       (gltf) => {
-        const yaw = glbUrl.includes('Ramses.final.glb') ? (-Math.PI / 2) : 0;
-        const { wrapper } = hardenAndCenterGlbScene(gltf.scene, 1.85, yaw);
+        const { wrapper } = hardenAndCenterGlbScene(gltf.scene, 1.85, 0);
         artModelGroup.add(wrapper);
+        if (gltf.animations && gltf.animations.length > 0) {
+          artClipCtrl = createCharacterClipController(gltf.scene, gltf.animations);
+        }
       },
       undefined,
       (err) => {

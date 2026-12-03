@@ -205,11 +205,10 @@ class ExampleRobolectricTest {
   fun `all bundled 3D GLB avatar and artifact models have valid glTF 2 binary headers and lengths`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val glbPaths = listOf(
-      "models/Ramses.final.glb",
-      "models/Ramses.original.glb"
+      "models/sample_boy_rigged.glb"
     ) + com.example.data.model.RamsesArtifact.ALL_ARTIFACTS.map { it.modelPath }
 
-    assertEquals(7, glbPaths.distinct().size)
+    assertEquals(5, glbPaths.distinct().size)
 
     for (assetPath in glbPaths.distinct()) {
       val bytes = context.assets.open(assetPath).use { it.readBytes() }

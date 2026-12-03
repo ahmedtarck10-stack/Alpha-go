@@ -298,7 +298,7 @@ fun RiggingStudioDialog(
                                                 color = TextSecondary
                                             )
                                             Text(
-                                                text = customModelName ?: if (isArabic) "Ramses.final.glb (المجسم الملكي المدمج)" else "Ramses.final.glb (Built-in Royal Avatar)",
+                                                text = customModelName ?: if (isArabic) "sample_boy_rigged.glb (شخصية ألفا جو المدمجة)" else "sample_boy_rigged.glb (Built-in Alpha Go Avatar)",
                                                 fontFamily = CinzelFontFamily,
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 13.sp,
@@ -312,14 +312,14 @@ fun RiggingStudioDialog(
                                             onClick = {
                                                 customModelPath = null
                                                 customModelName = null
-                                                rotationY = 90f
+                                                rotationY = 0f
                                                 modelScale = 0.54f
                                             },
                                             modifier = Modifier.size(36.dp)
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Restore,
-                                                contentDescription = if (isArabic) "استعادة مجسم رمسيس" else "Restore default",
+                                                contentDescription = if (isArabic) "استعادة مجسم ألفا جو" else "Restore default",
                                                 tint = RoyalGold
                                             )
                                         }
