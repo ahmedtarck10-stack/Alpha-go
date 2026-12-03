@@ -675,13 +675,41 @@ button {
   width: 100%;
   height: 100%;
   background: transparent;
-  z-index: 1;
+  z-index: 2;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+#glb-canvas-container:active {
+  cursor: grabbing;
+}
+
+.glb-loading-badge {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 5px 13px;
+  border-radius: 99px;
+  background: rgba(34, 16, 54, 0.88);
+  border: 1px solid rgba(255, 209, 138, 0.55);
+  color: var(--gold-soft);
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.stage-3d-area.glb-loaded .glb-loading-badge {
+  opacity: 0;
+  visibility: hidden;
 }
 
 /* Interactive Alpha Go Character Layer inside Frameless 3D Stage */
 .explorer-stage-overlay {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -692,6 +720,45 @@ button {
   cursor: pointer;
   user-select: none;
   padding: 12px;
+}
+
+.stage-3d-area.glb-loaded .explorer-stage-overlay {
+  pointer-events: none;
+}
+
+.stage-3d-area.glb-loaded .explorer-aura {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.live-glb-stage {
+  position: relative;
+  width: min(320px, 86vw);
+  height: min(38dvh, 300px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.live-glb-stage:active {
+  cursor: grabbing;
+}
+
+#liveGlbCanvasWrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+.live-glb-stage.glb-loaded #liveExplorerFallbackImg {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .explorer-aura {
@@ -2296,7 +2363,8 @@ button {
 
       <!-- CENTER COLUMN: COMPLETELY FRAMELESS 3D STAGE -->
       <section class="stage-3d-area" id="stage3dArea" aria-label="Alpha Go 3D Stage">
-        <div id="glb-canvas-container"></div>
+        <div id="glb-canvas-container" title="Drag to rotate • Tap to interact"></div>
+        <div class="glb-loading-badge" id="glbLoadingBadge">جاري تحميل المجسم 3D...</div>
 
         <div class="explorer-stage-overlay" id="explorerInteractiveStage" title="Tap Alpha Go to interact">
           <div class="explorer-speech-chip" id="explorerSpeechChip">أهلاً بك يا بطل!</div>
@@ -2620,8 +2688,9 @@ button {
   </div>
 
   <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0;padding:10px 0;">
-    <div style="height:min(36dvh,280px);display:flex;align-items:center;justify-content:center;cursor:pointer;" id="liveAvatarTap">
-      <img src="web-assets/images/alpha_go_explorer_clean.png" alt="Alpha Go Live" style="height:100%;object-fit:contain;filter:drop-shadow(0 0 24px rgba(255,209,138,0.45));animation:explorerIdleFloat 3.6s ease-in-out infinite;">
+    <div class="live-glb-stage" id="liveAvatarTap" title="Drag to rotate • Tap to greet">
+      <div id="liveGlbCanvasWrap"></div>
+      <img src="web-assets/images/alpha_go_explorer_clean.png" alt="Alpha Go Live" id="liveExplorerFallbackImg" style="height:100%;object-fit:contain;filter:drop-shadow(0 0 24px rgba(255,209,138,0.45));animation:explorerIdleFloat 3.6s ease-in-out infinite;">
     </div>
 
     <div class="live-eq-7 animating" id="liveEq7">
@@ -2697,10 +2766,12 @@ button {
       <button type="button" class="drawer-close-circle" style="width:34px;height:34px;" data-close-modal="artifactModal">✕</button>
     </div>
     <div class="apk-chip-scroll" id="artifactChipsRow">
-      <button type="button" class="drawer-chip selected" data-glb="web-assets/models/great_pyramid.glb">الهرم الأكبر</button>
+      <button type="button" class="drawer-chip selected" data-glb="web-assets/models/Ramses.final.glb">المجسم الرئيسي 3D</button>
+      <button type="button" class="drawer-chip" data-glb="web-assets/models/great_pyramid.glb">الهرم الأكبر</button>
       <button type="button" class="drawer-chip" data-glb="web-assets/models/golden_mask.glb">القناع الذهبي</button>
       <button type="button" class="drawer-chip" data-glb="web-assets/models/eye_of_horus.glb">عين حورس</button>
       <button type="button" class="drawer-chip" data-glb="web-assets/models/sacred_scarab.glb">الجعران المقدس</button>
+      <button type="button" class="drawer-chip" data-glb="web-assets/models/ramses_statue.glb">تمثال رمسيس</button>
     </div>
     <div id="artifact3DCanvasWrap" style="width:100%;height:320px;border-radius:18px;background:radial-gradient(circle,#361b52 0%,#140822 100%);border:1px solid var(--gold-border);position:relative;overflow:hidden;"></div>
     <p id="artifactDesc" style="font-size:12.5px;color:var(--text-muted);line-height:1.5;">اسحب لتدوير المجسم الأثري ثلاثي الأبعاد مباشرة من أصول Alpha Go.</p>
@@ -3939,6 +4010,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     const overlay = document.getElementById('liveVoiceOverlay');
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
+    initLiveThreeStage();
 
     liveSeconds = 0;
     clearInterval(liveTimerInterval);
@@ -3958,6 +4030,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     voiceCallHud.classList.remove('active');
     clearInterval(liveTimerInterval);
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    explorerAura.classList.remove('speaking');
     const overlay = document.getElementById('liveVoiceOverlay');
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
@@ -3975,7 +4048,6 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   document.getElementById('endVoiceHudBtn').addEventListener('click', closeLiveVoiceOverlay);
   document.getElementById('liveCloseBtn').addEventListener('click', closeLiveVoiceOverlay);
   document.getElementById('liveEndCallBtn').addEventListener('click', closeLiveVoiceOverlay);
-  document.getElementById('liveAvatarTap').addEventListener('click', playRandomHiroClip);
   document.getElementById('liveStopSpeakBtn').addEventListener('click', () => {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     explorerAura.classList.remove('speaking');
@@ -4040,75 +4112,353 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   });
 
   /* ---------------------------------------------------------
-     6. THREE.JS FRAMELESS 3D PEDESTAL & GLB ARTIFACT ENGINE
+     6. THREE.JS FRAMELESS 3D CHARACTER & GLB ARTIFACT ENGINE
      --------------------------------------------------------- */
-  let mainRenderer, mainScene, mainCamera, orbitRings = [];
+  const CHARACTER_GLB_URL = 'web-assets/models/Ramses.final.glb';
+  let cachedCharacterBufferPromise = null;
+
+  function fetchCharacterGlbBuffer() {
+    if (!cachedCharacterBufferPromise) {
+      cachedCharacterBufferPromise = fetch(CHARACTER_GLB_URL).then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status} loading ${CHARACTER_GLB_URL}`);
+        return res.arrayBuffer();
+      });
+    }
+    return cachedCharacterBufferPromise;
+  }
+
+  function hardenAndCenterGlbScene(rootObj, targetHeight = 2.05, initialYaw = 0) {
+    const morphMeshes = [];
+    rootObj.traverse(node => {
+      if (node.isMesh) {
+        node.frustumCulled = false;
+        const mats = Array.isArray(node.material) ? node.material : [node.material];
+        mats.forEach(mat => {
+          if (!mat) return;
+          mat.side = THREE.DoubleSide;
+          if (typeof mat.metalness === 'number' && mat.metalness > 0.35) {
+            mat.metalness = 0.0;
+          }
+          mat.needsUpdate = true;
+        });
+        if (node.morphTargetInfluences && node.morphTargetInfluences.length > 0) {
+          morphMeshes.push(node);
+        }
+      }
+    });
+
+    rootObj.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(rootObj);
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const maxDim = Math.max(size.y, size.x * 0.8, 0.1);
+    const normScale = targetHeight / maxDim;
+
+    const wrapper = new THREE.Group();
+    rootObj.position.set(-center.x * normScale, -center.y * normScale, -center.z * normScale);
+    rootObj.scale.setScalar(normScale);
+    wrapper.add(rootObj);
+    wrapper.rotation.y = initialYaw;
+    return { wrapper, morphMeshes };
+  }
+
+  function setupRoyalThreeLights(scene) {
+    scene.add(new THREE.HemisphereLight(0xfff5e4, 0x3a1c5c, 1.45));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+
+    const keyLight = new THREE.DirectionalLight(0xfff1d6, 2.05);
+    keyLight.position.set(1.8, 3.2, 4.2);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xd9c2ff, 0.95);
+    fillLight.position.set(-3.0, 1.5, 2.8);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0x00e5ff, 0.72);
+    rimLight.position.set(0.0, 2.6, -3.5);
+    scene.add(rimLight);
+  }
+
+  function configureWebGLRenderer(container) {
+    const w = Math.max(container.clientWidth || 320, 1);
+    const h = Math.max(container.clientHeight || 320, 1);
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(w, h);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    return renderer;
+  }
+
+  function applyMorphDynamics(morphMeshes, elapsedSec) {
+    if (!morphMeshes || morphMeshes.length === 0) return;
+    const isSpeaking = explorerAura.classList.contains('speaking');
+    const isExcited = explorerAura.classList.contains('excited');
+    const mouthVal = isSpeaking
+      ? Math.max(0.14, Math.min(0.95, 0.48 + Math.sin(elapsedSec * 17.5) * 0.34 + Math.sin(elapsedSec * 9.3) * 0.14))
+      : 0;
+    const handVal = isSpeaking
+      ? Math.max(0.35, Math.min(0.98, 0.78 + Math.sin(elapsedSec * 3.4) * 0.16))
+      : (isExcited ? 0.85 : 0);
+
+    for (const mesh of morphMeshes) {
+      const inf = mesh.morphTargetInfluences;
+      if (inf.length >= 1) inf[0] = mouthVal;
+      if (inf.length >= 2) inf[1] = handVal;
+    }
+  }
+
+  let mainRenderer, mainScene, mainCamera, mainPivot, mainMorphMeshes = [], orbitRings = [];
+  let mainTargetRotY = 0, mainTargetRotX = 0, mainCurrentRotY = 0, mainCurrentRotX = 0;
+
+  function updateMainCameraFraming() {
+    const c = document.getElementById('glb-canvas-container');
+    if (!mainRenderer || !mainCamera || !c) return;
+    const w = c.clientWidth;
+    const h = c.clientHeight;
+    if (w < 8 || h < 8) return;
+    mainRenderer.setSize(w, h);
+    const aspect = w / h;
+    mainCamera.aspect = aspect;
+    const dist = aspect < 0.62 ? 3.85 * Math.min(1.36, 0.62 / aspect) : 3.85;
+    mainCamera.position.set(0, 0.06, dist);
+    mainCamera.lookAt(0, 0, 0);
+    mainCamera.updateProjectionMatrix();
+  }
+
   function initMainThreeStage() {
     const container = document.getElementById('glb-canvas-container');
+    const stageArea = document.getElementById('stage3dArea');
+    const loadBadge = document.getElementById('glbLoadingBadge');
     if (!container || typeof THREE === 'undefined') return;
     try {
       mainScene = new THREE.Scene();
-      mainCamera = new THREE.PerspectiveCamera(42, container.clientWidth / Math.max(container.clientHeight, 1), 0.1, 100);
-      mainCamera.position.set(0, 1.35, 4.4);
-
-      mainRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-      mainRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      mainRenderer.setSize(container.clientWidth, container.clientHeight);
+      mainCamera = new THREE.PerspectiveCamera(36, Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1), 0.1, 100);
+      mainRenderer = configureWebGLRenderer(container);
+      container.innerHTML = '';
       container.appendChild(mainRenderer.domElement);
 
-      const amb = new THREE.AmbientLight(0xffe3b0, 1.25);
-      mainScene.add(amb);
-      const dir = new THREE.DirectionalLight(0xffd18a, 1.8);
-      dir.position.set(2, 4, 3);
-      mainScene.add(dir);
+      setupRoyalThreeLights(mainScene);
 
-      const ringGeo1 = new THREE.TorusGeometry(1.38, 0.018, 12, 72);
-      const ringMat = new THREE.MeshBasicMaterial({ color: 0xffd18a, transparent: true, opacity: 0.42 });
-      const ring1 = new THREE.Mesh(ringGeo1, ringMat);
-      ring1.rotation.x = Math.PI / 2.25;
-      ring1.position.y = -1.05;
+      const ringGeo1 = new THREE.TorusGeometry(1.08, 0.016, 12, 72);
+      const ring1 = new THREE.Mesh(ringGeo1, new THREE.MeshBasicMaterial({ color: 0xffd18a, transparent: true, opacity: 0.45 }));
+      ring1.rotation.x = Math.PI / 2.18;
+      ring1.position.y = -1.06;
       mainScene.add(ring1);
       orbitRings.push(ring1);
 
-      const ringGeo2 = new THREE.TorusGeometry(1.05, 0.012, 10, 64);
-      const ring2 = new THREE.Mesh(ringGeo2, new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.25 }));
-      ring2.rotation.x = Math.PI / 2.15;
-      ring2.position.y = -1.05;
+      const ringGeo2 = new THREE.TorusGeometry(0.82, 0.011, 10, 64);
+      const ring2 = new THREE.Mesh(ringGeo2, new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.28 }));
+      ring2.rotation.x = Math.PI / 2.12;
+      ring2.position.y = -1.06;
       mainScene.add(ring2);
       orbitRings.push(ring2);
 
+      mainPivot = new THREE.Group();
+      mainScene.add(mainPivot);
+
+      updateMainCameraFraming();
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => updateMainCameraFraming()).observe(container);
+      }
+
+      // Interactive pointer drag-to-orbit + click/tap-to-greet
+      let dragging = false, movedPx = 0, prevX = 0, prevY = 0;
+      container.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        movedPx = 0;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        try { container.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      container.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        movedPx += Math.hypot(dx, dy);
+        prevX = e.clientX;
+        prevY = e.clientY;
+        mainTargetRotY += dx * 0.012;
+        mainTargetRotX = Math.max(-0.28, Math.min(0.32, mainTargetRotX + dy * 0.005));
+      });
+      const finishDrag = () => {
+        if (dragging && movedPx < 8) {
+          playRandomHiroClip();
+        }
+        dragging = false;
+      };
+      container.addEventListener('pointerup', finishDrag);
+      container.addEventListener('pointercancel', () => { dragging = false; });
+      container.addEventListener('dblclick', () => {
+        mainTargetRotY = 0;
+        mainTargetRotX = 0;
+      });
+
+      const loader = new GLTFLoader();
+      fetchCharacterGlbBuffer()
+        .then(buf => new Promise((resolve, reject) => loader.parse(buf.slice(0), 'web-assets/models/', resolve, reject)))
+        .then(gltf => {
+          const { wrapper, morphMeshes } = hardenAndCenterGlbScene(gltf.scene, 2.02, -Math.PI / 2);
+          mainPivot.clear();
+          mainPivot.add(wrapper);
+          mainMorphMeshes = morphMeshes;
+          stageArea.classList.add('glb-loaded');
+          if (loadBadge) loadBadge.style.display = 'none';
+          updateMainCameraFraming();
+        })
+        .catch(err => {
+          console.warn('Home GLB load fallback:', err);
+          if (loadBadge) loadBadge.style.display = 'none';
+        });
+
+      const clock = new THREE.Clock();
       function animateThree() {
         requestAnimationFrame(animateThree);
+        const t = clock.getElapsedTime();
         if (orbitRings[0]) orbitRings[0].rotation.z += 0.004;
         if (orbitRings[1]) orbitRings[1].rotation.z -= 0.006;
+
+        mainCurrentRotY += (mainTargetRotY - mainCurrentRotY) * 0.14;
+        mainCurrentRotX += (mainTargetRotX - mainCurrentRotX) * 0.14;
+
+        if (mainPivot) {
+          const isExcited = explorerAura.classList.contains('excited');
+          const idleSway = Math.sin(t * 1.15) * 0.055;
+          const bobY = Math.sin(t * 2.1) * 0.022 + (isExcited ? Math.abs(Math.sin(t * 9.5)) * 0.11 : 0);
+          mainPivot.rotation.y = mainCurrentRotY + idleSway;
+          mainPivot.rotation.x = mainCurrentRotX;
+          mainPivot.position.y = bobY;
+          applyMorphDynamics(mainMorphMeshes, t);
+        }
+
         mainRenderer.render(mainScene, mainCamera);
       }
       animateThree();
     } catch (e) {
       console.warn('Three.js backdrop fallback:', e);
+      if (loadBadge) loadBadge.style.display = 'none';
+    }
+  }
+
+  let liveRenderer, liveScene, liveCamera, livePivot, liveMorphMeshes = [], liveThreeReady = false;
+  let liveTargetRotY = 0, liveCurrentRotY = 0;
+
+  function updateLiveCameraFraming() {
+    const wrap = document.getElementById('liveGlbCanvasWrap');
+    if (!liveRenderer || !liveCamera || !wrap) return;
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    if (w < 8 || h < 8) return;
+    liveRenderer.setSize(w, h);
+    liveCamera.aspect = w / h;
+    liveCamera.position.set(0, 0.05, 3.65);
+    liveCamera.lookAt(0, 0, 0);
+    liveCamera.updateProjectionMatrix();
+  }
+
+  function initLiveThreeStage() {
+    const stageEl = document.getElementById('liveAvatarTap');
+    const wrap = document.getElementById('liveGlbCanvasWrap');
+    if (!wrap || !stageEl || typeof THREE === 'undefined') return;
+    if (liveThreeReady) {
+      setTimeout(updateLiveCameraFraming, 30);
+      return;
+    }
+    liveThreeReady = true;
+    try {
+      liveScene = new THREE.Scene();
+      liveCamera = new THREE.PerspectiveCamera(36, Math.max(wrap.clientWidth, 1) / Math.max(wrap.clientHeight, 1), 0.1, 100);
+      liveRenderer = configureWebGLRenderer(wrap);
+      wrap.innerHTML = '';
+      wrap.appendChild(liveRenderer.domElement);
+      setupRoyalThreeLights(liveScene);
+
+      livePivot = new THREE.Group();
+      liveScene.add(livePivot);
+      updateLiveCameraFraming();
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => updateLiveCameraFraming()).observe(wrap);
+      }
+
+      let dragging = false, movedPx = 0, prevX = 0;
+      stageEl.addEventListener('pointerdown', (e) => { dragging = true; movedPx = 0; prevX = e.clientX; });
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging || !state.isVoiceCallActive) return;
+        const dx = e.clientX - prevX;
+        movedPx += Math.abs(dx);
+        prevX = e.clientX;
+        liveTargetRotY += dx * 0.013;
+      });
+      window.addEventListener('pointerup', () => {
+        if (!state.isVoiceCallActive) { dragging = false; return; }
+        if (dragging && movedPx < 8) playRandomHiroClip();
+        dragging = false;
+      });
+
+      const loader = new GLTFLoader();
+      fetchCharacterGlbBuffer()
+        .then(buf => new Promise((resolve, reject) => loader.parse(buf.slice(0), 'web-assets/models/', resolve, reject)))
+        .then(gltf => {
+          const { wrapper, morphMeshes } = hardenAndCenterGlbScene(gltf.scene, 2.02, -Math.PI / 2);
+          livePivot.clear();
+          livePivot.add(wrapper);
+          liveMorphMeshes = morphMeshes;
+          stageEl.classList.add('glb-loaded');
+          updateLiveCameraFraming();
+        })
+        .catch(err => console.warn('Live GLB fallback:', err));
+
+      const liveClock = new THREE.Clock();
+      (function loopLive() {
+        requestAnimationFrame(loopLive);
+        if (!state.isVoiceCallActive) return;
+        const t = liveClock.getElapsedTime();
+        liveCurrentRotY += (liveTargetRotY - liveCurrentRotY) * 0.14;
+        if (livePivot) {
+          livePivot.rotation.y = liveCurrentRotY + Math.sin(t * 1.2) * 0.06;
+          livePivot.position.y = Math.sin(t * 2.2) * 0.024;
+          applyMorphDynamics(liveMorphMeshes, t);
+        }
+        liveRenderer.render(liveScene, liveCamera);
+      })();
+    } catch (e) {
+      console.warn('Live Three.js fallback:', e);
     }
   }
 
   let artRenderer, artScene, artCamera, artModelGroup;
+  function updateArtCameraFraming() {
+    const wrap = document.getElementById('artifact3DCanvasWrap');
+    if (!artRenderer || !artCamera || !wrap) return;
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    if (w < 8 || h < 8) return;
+    artRenderer.setSize(w, h);
+    artCamera.aspect = w / h;
+    artCamera.updateProjectionMatrix();
+  }
+
   function loadArtifactGlb(glbUrl) {
     const wrap = document.getElementById('artifact3DCanvasWrap');
     if (!wrap || typeof THREE === 'undefined') return;
 
     if (!artRenderer) {
       artScene = new THREE.Scene();
-      artCamera = new THREE.PerspectiveCamera(45, wrap.clientWidth / Math.max(wrap.clientHeight, 1), 0.1, 100);
-      artCamera.position.set(0, 0.8, 3.2);
-      artRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-      artRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      artRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      artCamera = new THREE.PerspectiveCamera(42, Math.max(wrap.clientWidth, 1) / Math.max(wrap.clientHeight, 1), 0.1, 100);
+      artCamera.position.set(0, 0.35, 3.25);
+      artCamera.lookAt(0, 0, 0);
+      artRenderer = configureWebGLRenderer(wrap);
+      wrap.innerHTML = '';
       wrap.appendChild(artRenderer.domElement);
 
-      artScene.add(new THREE.AmbientLight(0xfff0d0, 1.5));
-      const keyLight = new THREE.DirectionalLight(0xffd18a, 2.2);
-      keyLight.position.set(3, 4, 3);
-      artScene.add(keyLight);
+      setupRoyalThreeLights(artScene);
       artModelGroup = new THREE.Group();
       artScene.add(artModelGroup);
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => updateArtCameraFraming()).observe(wrap);
+      }
 
       let dragging = false, prevX = 0;
       wrap.addEventListener('pointerdown', (e) => { dragging = true; prevX = e.clientX; });
@@ -4127,23 +4477,29 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       })();
     }
 
+    updateArtCameraFraming();
     while (artModelGroup.children.length) artModelGroup.remove(artModelGroup.children[0]);
     const loader = new GLTFLoader();
-    loader.load(glbUrl, (gltf) => {
-      const obj = gltf.scene;
-      const box = new THREE.Box3().setFromObject(obj);
-      const center = box.getCenter(new THREE.Vector3());
-      const size = box.getSize(new THREE.Vector3());
-      const maxDim = Math.max(size.x, size.y, size.z) || 1;
-      obj.position.sub(center);
-      obj.scale.setScalar(1.65 / maxDim);
-      artModelGroup.add(obj);
-    });
+    loader.load(
+      glbUrl,
+      (gltf) => {
+        const yaw = glbUrl.includes('Ramses.final.glb') ? (-Math.PI / 2) : 0;
+        const { wrapper } = hardenAndCenterGlbScene(gltf.scene, 1.85, yaw);
+        artModelGroup.add(wrapper);
+      },
+      undefined,
+      (err) => {
+        console.warn('Artifact GLB error:', err);
+        showToast(state.lang === 'ar' ? 'تعذر تحميل المجسم' : 'Could not load 3D model');
+      }
+    );
   }
 
   function openArtifactModal() {
     document.getElementById('artifactModal').classList.add('open');
-    setTimeout(() => loadArtifactGlb('web-assets/models/great_pyramid.glb'), 60);
+    const selectedBtn = document.querySelector('#artifactChipsRow .drawer-chip.selected') || document.querySelector('#artifactChipsRow .drawer-chip');
+    const initialGlb = (selectedBtn && selectedBtn.dataset.glb) || CHARACTER_GLB_URL;
+    setTimeout(() => loadArtifactGlb(initialGlb), 60);
   }
 
   document.querySelectorAll('#artifactChipsRow .drawer-chip').forEach(btn => {
@@ -4171,12 +4527,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       r: Math.random() * 1.4 + 0.3,
       a: Math.random() * 0.38 + 0.08
     }));
-    const c = document.getElementById('glb-canvas-container');
-    if (mainRenderer && c) {
-      mainRenderer.setSize(c.clientWidth, Math.max(c.clientHeight, 1));
-      mainCamera.aspect = c.clientWidth / Math.max(c.clientHeight, 1);
-      mainCamera.updateProjectionMatrix();
-    }
+    updateMainCameraFraming();
   }
 
   function drawMainBg() {
@@ -4226,7 +4577,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     requestAnimationFrame(drawDrawerBg);
   }
 
-  window.addEventListener('load', () => {
+  let appBooted = false;
+  function bootAlphaGoWeb() {
+    if (appBooted) return;
+    appBooted = true;
     resizeMainCanvas();
     resizeDrawerCanvas();
     requestAnimationFrame(drawMainBg);
@@ -4235,7 +4589,13 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     updateKeyDots();
     applyLanguage();
     loadCurriculumBooks();
-  });
+  }
+
+  if (document.readyState === 'complete') {
+    bootAlphaGoWeb();
+  } else {
+    window.addEventListener('load', bootAlphaGoWeb);
+  }
 
   window.addEventListener('resize', () => {
     resizeMainCanvas();
