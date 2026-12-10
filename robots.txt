@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ahmedtarck10-stack.github.io/sitemap.xml
+Sitemap: https://ahmedtarck10-stack.github.io/Alpha-go/sitemap.xml
