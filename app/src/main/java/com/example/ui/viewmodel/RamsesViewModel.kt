@@ -1450,11 +1450,7 @@ class RamsesViewModel(application: Application) : AndroidViewModel(application) 
                         }
                     }
 
-                    if (langTag.startsWith("ar") && !ttsHelper.isArabicVoiceAvailable()) {
-                        hiroVoiceHelper.playNextTapReaction(onVoiceDone)
-                    } else {
-                        ttsHelper.speak(finalText, languageCode = langTag, onDoneCallback = onVoiceDone)
-                    }
+                    ttsHelper.speak(finalText, languageCode = langTag, onDoneCallback = onVoiceDone)
                 } else if (_isAutoSpeakEnabled.value && finalText.isNotBlank() && !result.isError) {
                     speechHelper.stopListening()
                     val langTag = resolveSpeechLanguageTag(finalText)
@@ -1596,14 +1592,8 @@ class RamsesViewModel(application: Application) : AndroidViewModel(application) 
             }
         }
 
-        if (!isEnglish && !ttsHelper.isArabicVoiceAvailable()) {
-            hiroVoiceHelper.playGreeting {
-                beginListeningSafely()
-            }
-        } else {
-            ttsHelper.speak(greeting, languageCode = langTag) {
-                beginListeningSafely()
-            }
+        ttsHelper.speak(greeting, languageCode = langTag) {
+            beginListeningSafely()
         }
 
         // Safety watchdog in case device OEM TTS engine lacks voice data or delays initialization
@@ -1699,15 +1689,11 @@ class RamsesViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun playHiroWelcomeClip() {
-        if (ttsHelper.isSpeaking.value || _isGeminiLiveActive.value || _isLoading.value) return
-        speechHelper.stopListening()
-        hiroVoiceHelper.playGreeting()
+        // Startup voice clip removed per user request
     }
 
     fun playHiroTapClip() {
-        if (ttsHelper.isSpeaking.value || _isGeminiLiveActive.value || _isLoading.value) return
-        speechHelper.stopListening()
-        hiroVoiceHelper.playNextTapReaction()
+        // Tap audio clip removed per user request
     }
 
     fun speakMessage(text: String) {

@@ -937,9 +937,6 @@ fun RamsesApp(viewModel: RamsesViewModel) {
                                                         activeAnimGlbIndex = it.glbIndex
                                                         choreographedFacialId = it.facialExpression
                                                     }
-                                                    if (!isGeminiLiveActive && !isLoading) {
-                                                        viewModel.playHiroTapClip()
-                                                    }
                                                 },
                                                 onDoubleTapCharacter = {
                                                     lastManualActionAtMs = System.currentTimeMillis()
@@ -1085,9 +1082,6 @@ fun RamsesApp(viewModel: RamsesViewModel) {
                                                         animationCatalog.findById(nextId)?.let {
                                                             activeAnimGlbIndex = it.glbIndex
                                                             choreographedFacialId = it.facialExpression
-                                                        }
-                                                        if (!isGeminiLiveActive && !isLoading) {
-                                                            viewModel.playHiroTapClip()
                                                         }
                                                     },
                                                     onDoubleTapCharacter = {
@@ -1743,7 +1737,6 @@ fun RamsesApp(viewModel: RamsesViewModel) {
                     onToggleLanguage = { viewModel.toggleLanguage() },
                     onStartJourney = {
                         showOpeningSplash = false
-                        viewModel.playHiroWelcomeClip()
                     }
                 )
             }
