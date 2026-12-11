@@ -46,22 +46,26 @@
 :root {
   --bg-outer: #0d071b;
   --bg-cosmic: linear-gradient(180deg, #2f1742 0%, #211033 52%, #150924 100%);
-  --glass-surface: linear-gradient(135deg, rgba(102, 54, 114, 0.44) 0%, rgba(42, 20, 62, 0.68) 100%);
+  --cosmic-card: #331845;
+  --ramses-bubble: rgba(42, 20, 62, 0.92);
+  --glass-surface: linear-gradient(135deg, rgba(92, 46, 108, 0.62) 0%, rgba(34, 15, 52, 0.86) 100%);
   --glass-drawer: linear-gradient(180deg, #331845 0%, #241036 52%, #170a26 100%);
-  --glass-pill: linear-gradient(145deg, rgba(108, 58, 120, 0.52) 0%, rgba(45, 22, 66, 0.78) 100%);
+  --glass-pill: linear-gradient(145deg, rgba(108, 58, 120, 0.60) 0%, rgba(45, 22, 66, 0.86) 100%);
 
   --gold-primary: #ffd18a;
   --gold-light: #fff8e7;
   --gold-soft: #ffe3b0;
   --gold-deep: #e6b05c;
-  --gold-border: rgba(255, 209, 138, 0.72);
-  --gold-border-strong: rgba(255, 209, 138, 0.94);
-  --cyan-accent: #00e5ff;
+  --gold-border: rgba(255, 209, 138, 0.78);
+  --gold-border-strong: rgba(255, 209, 138, 0.95);
+  --cyan-accent: #38bdf8;
   --emerald: #34d399;
-  --rose: #fb7185;
+  --rose: #f43f5e;
 
-  --text-primary: #fff6e5;
-  --text-muted: rgba(255, 227, 176, 0.78);
+  --text-primary: #fff3d6;
+  --text-secondary: #ffe3b0;
+  --text-muted: rgba(255, 227, 176, 0.86);
+  --text-tertiary: rgba(255, 209, 138, 0.78);
   --font-ui: 'Cairo', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 
   --rail-width: 56px;
@@ -754,20 +758,6 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
   justify-content: center;
 }
 
-.stage-3d-area::after {
-  content: "";
-  position: absolute;
-  bottom: 5%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 74%;
-  height: 18%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(255, 209, 138, 0.18) 0%, rgba(138, 72, 168, 0.08) 48%, transparent 72%);
-  pointer-events: none;
-  z-index: 0;
-}
-
 #glb-canvas-container {
   position: absolute;
   inset: 0;
@@ -1040,13 +1030,13 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
 
 .chat-header {
   padding: 11px 15px;
-  border-bottom: 1px solid rgba(255, 209, 138, 0.32);
+  border-bottom: 1px solid rgba(255, 209, 138, 0.42);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   flex: none;
-  background: rgba(34, 16, 54, 0.45);
+  background: rgba(27, 12, 44, 0.72);
 }
 
 .chat-header-title {
@@ -1055,6 +1045,7 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
   gap: 8px;
   font-size: 15px;
   font-weight: 700;
+  color: var(--text-primary);
 }
 
 .status-dot {
@@ -1072,19 +1063,25 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
 }
 
 .desktop-tab-btn {
-  padding: 4px 10px;
+  padding: 5px 11px;
   border-radius: 99px;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
-  color: var(--gold-soft);
-  border: 1px solid rgba(255, 209, 138, 0.28);
-  background: rgba(36, 20, 58, 0.65);
+  color: var(--text-primary);
+  border: 1px solid rgba(255, 209, 138, 0.42);
+  background: rgba(36, 18, 58, 0.85);
   transition: all 0.2s ease;
+}
+
+.desktop-tab-btn:hover {
+  border-color: var(--gold-primary);
+  background: rgba(62, 30, 92, 0.92);
 }
 
 .desktop-tab-btn.active {
   background: linear-gradient(90deg, #ffd18a, #ffe3b0);
-  color: #1a0c33;
+  color: #211033;
+  font-weight: 800;
   border-color: var(--gold-light);
 }
 
@@ -1096,6 +1093,7 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  position: relative;
 }
 
 .chat-scroll-body::-webkit-scrollbar {
@@ -1107,7 +1105,7 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
 }
 
 .chat-scroll-body::-webkit-scrollbar-thumb {
-  background: rgba(255, 209, 138, 0.4);
+  background: rgba(255, 209, 138, 0.45);
   border-radius: 99px;
 }
 
@@ -1124,106 +1122,278 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
 
 .welcome-banner {
   border-radius: 18px;
-  padding: 13px 15px;
-  background: linear-gradient(145deg, rgba(82, 41, 102, 0.45), rgba(34, 15, 52, 0.68));
-  border: 1.3px solid rgba(255, 209, 138, 0.55);
-  box-shadow: 0 8px 24px rgba(15, 6, 28, 0.4);
+  padding: 14px 16px;
+  background: linear-gradient(145deg, rgba(64, 30, 88, 0.82), rgba(29, 13, 48, 0.94));
+  border: 1.4px solid rgba(255, 209, 138, 0.68);
+  box-shadow: 0 8px 24px rgba(15, 6, 28, 0.55);
 }
 
 .welcome-banner h3 {
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 800;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
 }
 
 .welcome-banner p {
-  font-size: 12px;
-  color: var(--text-muted);
-  line-height: 1.5;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  line-height: 1.58;
 }
 
 .quick-prompts-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
+  gap: 7px;
+  margin-top: 10px;
 }
 
 .quick-prompt-chip {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
-  padding: 5px 10px;
+  padding: 6px 12px;
   border-radius: 99px;
-  background: rgba(65, 34, 88, 0.72);
-  border: 1px solid rgba(255, 209, 138, 0.45);
-  color: var(--gold-soft);
+  background: rgba(51, 24, 69, 0.92);
+  border: 1px solid rgba(255, 209, 138, 0.58);
+  color: var(--text-primary);
   transition: all 0.2s ease;
 }
 
 .quick-prompt-chip:hover {
-  background: rgba(255, 209, 138, 0.2);
-  border-color: var(--gold-primary);
+  background: linear-gradient(90deg, #ffd18a, #ffe3b0);
+  color: #211033;
+  border-color: var(--gold-light);
 }
 
 .chat-feed {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   flex: 1;
 }
 
+/* Exact APK ChatMessageBubble.kt -> UserBubble (#FFD18A background, #211033 high-contrast ink) */
 .msg-user {
   align-self: flex-end;
-  background: rgba(62, 35, 98, 0.92);
-  border: 1.2px solid rgba(255, 209, 138, 0.42);
-  color: #fff3d6;
-  font-size: 13px;
-  padding: 9px 13px;
-  border-radius: 16px 16px 4px 16px;
+  background: #ffd18a;
+  border: 1px solid rgba(255, 227, 176, 0.72);
+  color: #211033;
+  font-size: 14.5px;
+  font-weight: 600;
+  padding: 11px 14px;
+  border-start-start-radius: 20px;
+  border-start-end-radius: 20px;
+  border-end-start-radius: 20px;
+  border-end-end-radius: 4px;
   max-width: 85%;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
+  line-height: 1.55;
+  box-shadow: 0 6px 18px rgba(10, 4, 22, 0.42);
   animation: fadeUp 0.24s ease;
   white-space: pre-wrap;
+  word-break: break-word;
 }
 
+.msg-user-img {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid rgba(33, 16, 51, 0.35);
+  margin-bottom: 8px;
+}
+
+/* Exact APK ChatMessageBubble.kt -> RamsesBubble (0xE62A143E + Avatar + Speaker + Copy + Citations) */
 .msg-ai {
   align-self: flex-start;
-  background: rgba(34, 18, 56, 0.95);
-  border: 1.2px solid rgba(255, 209, 138, 0.55);
-  color: var(--gold-primary);
-  font-size: 13px;
-  padding: 10px 14px;
-  border-radius: 16px 16px 16px 4px;
-  max-width: 90%;
-  line-height: 1.55;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+  background: var(--ramses-bubble);
+  border: 1.1px solid rgba(255, 209, 138, 0.62);
+  color: var(--text-primary);
+  font-size: 14.5px;
+  padding: 15px 15px 14px;
+  border-radius: 20px;
+  width: min(95%, 100%);
+  max-width: 95%;
+  line-height: 1.66;
+  box-shadow: 0 8px 24px rgba(10, 4, 22, 0.55);
   animation: fadeUp 0.24s ease;
-  white-space: pre-wrap;
+  word-break: break-word;
 }
 
-.msg-ai-actions {
+.msg-ai-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 8px;
-  padding-top: 6px;
-  border-top: 1px solid rgba(255, 209, 138, 0.2);
-  font-size: 11px;
-  color: var(--text-muted);
+  margin-bottom: 10px;
 }
 
-.msg-speak-btn {
-  display: inline-flex;
+.msg-ai-identity {
+  display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 9px;
-  border-radius: 99px;
-  border: 1px solid rgba(255, 209, 138, 0.45);
-  background: rgba(75, 42, 102, 0.65);
-  color: var(--gold-primary);
-  font-weight: 700;
+  gap: 10px;
+  min-width: 0;
+}
+
+.msg-ai-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--gold-primary);
+  flex: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.msg-ai-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.msg-ai-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--gold-light);
+  line-height: 1.2;
+}
+
+.msg-ai-sub {
   font-size: 11px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.msg-ai-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.msg-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--gold-primary);
+  background: rgba(255, 209, 138, 0.08);
+  border: 1px solid rgba(255, 209, 138, 0.22);
+  transition: background 0.18s ease, transform 0.16s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.msg-icon-btn:hover {
+  background: rgba(255, 209, 138, 0.2);
+  border-color: var(--gold-primary);
+  transform: scale(1.06);
+}
+
+.msg-icon-btn.copy-btn {
+  color: var(--text-secondary);
+}
+
+.msg-icon-btn.active {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: var(--cyan-accent);
+  color: var(--cyan-accent);
+}
+
+.msg-icon-btn.copied {
+  background: rgba(52, 211, 153, 0.2);
+  border-color: var(--emerald);
+  color: var(--emerald);
+}
+
+.msg-ai-body {
+  color: var(--text-primary);
+  font-size: 14.5px;
+  line-height: 1.66;
+  white-space: pre-wrap;
+}
+
+.msg-sources-wrap {
+  margin-top: 10px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(255, 209, 138, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.msg-sources-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 209, 138, 0.92);
+}
+
+.msg-source-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: rgba(61, 30, 89, 0.48);
+  border: 1px solid rgba(255, 209, 138, 0.34);
+  font-size: 11px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.msg-source-row:hover {
+  background: rgba(82, 42, 118, 0.7);
+  border-color: var(--gold-primary);
+}
+
+.msg-source-left {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.msg-source-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.msg-source-page {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(255, 209, 138, 0.5);
+  color: var(--gold-light);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.scroll-bottom-fab {
+  position: sticky;
+  bottom: 8px;
+  align-self: flex-end;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--gold-primary);
+  color: #211033;
+  display: none;
+  place-items: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  border: 1.5px solid var(--gold-light);
+  z-index: 15;
+  flex: none;
+}
+
+.scroll-bottom-fab.visible {
+  display: grid;
 }
 
 @keyframes fadeUp {
@@ -1450,13 +1620,14 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
    ========================================================= */
 .apk-card {
   border-radius: 20px;
-  background: rgba(37, 20, 62, 0.92);
-  border: 1.2px solid rgba(255, 209, 138, 0.58);
+  background: rgba(51, 24, 69, 0.94);
+  border: 1.2px solid rgba(255, 209, 138, 0.66);
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 11px;
-  box-shadow: 0 8px 22px rgba(10, 4, 24, 0.48);
+  box-shadow: 0 8px 22px rgba(10, 4, 24, 0.52);
+  color: var(--text-primary);
 }
 
 .apk-card-header {
@@ -1477,8 +1648,8 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
   min-height: 50px;
   padding: 11px 15px;
   border-radius: 16px;
-  background: rgba(54, 29, 86, 0.68);
-  border: 1.2px solid rgba(255, 209, 138, 0.36);
+  background: rgba(68, 34, 96, 0.78);
+  border: 1.2px solid rgba(255, 209, 138, 0.48);
   color: var(--text-primary);
   font-size: 13.5px;
   font-weight: 700;
@@ -1490,7 +1661,7 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
 
 .apk-grade-btn.selected {
   background: linear-gradient(90deg, #ffd18a, #ffe3b0);
-  color: #1b0e2e;
+  color: #211033;
   border-color: var(--gold-light);
 }
 
@@ -1505,15 +1676,16 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
   border-radius: 99px;
   font-size: 11.5px;
   font-weight: 700;
-  background: rgba(25, 13, 46, 0.85);
-  border: 1px solid rgba(255, 209, 138, 0.35);
-  color: var(--text-muted);
+  background: rgba(29, 14, 52, 0.92);
+  border: 1px solid rgba(255, 209, 138, 0.48);
+  color: var(--text-secondary);
 }
 
 .apk-unit-chip.selected {
   background: var(--cyan-accent);
-  color: #160926;
+  color: #150924;
   border-color: var(--cyan-accent);
+  font-weight: 800;
 }
 
 .apk-primary-btn {
@@ -1522,14 +1694,14 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
   padding: 10px 16px;
   border-radius: 14px;
   background: linear-gradient(90deg, #ffd18a, #ffe3b0);
-  color: #1a0c33;
+  color: #211033;
   font-size: 13.5px;
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: 0 6px 16px rgba(255, 209, 138, 0.25);
+  box-shadow: 0 6px 16px rgba(255, 209, 138, 0.28);
 }
 
 .apk-outline-btn {
@@ -1537,8 +1709,9 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
   min-height: 44px;
   padding: 8px 14px;
   border-radius: 14px;
-  border: 1.2px solid var(--gold-border);
-  color: var(--gold-primary);
+  border: 1.3px solid var(--gold-border);
+  background: rgba(34, 16, 54, 0.72);
+  color: var(--gold-light);
   font-size: 12.5px;
   font-weight: 700;
   display: flex;
@@ -1552,9 +1725,9 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
   min-height: 46px;
   padding: 10px 14px;
   border-radius: 14px;
-  background: rgba(54, 29, 86, 0.56);
-  border: 1.3px solid rgba(255, 209, 138, 0.32);
-  color: var(--gold-soft);
+  background: rgba(62, 32, 92, 0.72);
+  border: 1.3px solid rgba(255, 209, 138, 0.42);
+  color: var(--text-primary);
   font-size: 13px;
   font-weight: 600;
   text-align: inherit;
@@ -1565,16 +1738,16 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
 }
 
 .quiz-option-btn.correct {
-  background: rgba(52, 211, 153, 0.16);
+  background: rgba(52, 211, 153, 0.2);
   border-color: var(--emerald);
-  color: var(--emerald);
+  color: #a7f3d0;
   font-weight: 700;
 }
 
 .quiz-option-btn.wrong {
-  background: rgba(251, 113, 133, 0.16);
+  background: rgba(244, 63, 94, 0.2);
   border-color: var(--rose);
-  color: var(--rose);
+  color: #fecdd3;
   font-weight: 700;
 }
 
@@ -1588,8 +1761,8 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
   min-height: 42px;
   padding: 6px 8px;
   border-radius: 13px;
-  background: rgba(37, 20, 62, 0.9);
-  border: 1px solid rgba(255, 209, 138, 0.36);
+  background: rgba(44, 22, 72, 0.94);
+  border: 1px solid rgba(255, 209, 138, 0.46);
   color: var(--text-primary);
   font-size: 12px;
   font-weight: 700;
@@ -1598,14 +1771,15 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
 
 .apk-grade-pill.selected {
   background: linear-gradient(90deg, #ffd18a, #ffe3b0);
-  color: #1a0c33;
+  color: #211033;
   border-color: var(--gold-light);
+  font-weight: 800;
 }
 
 .video-row-card, .book-row-card {
   border-radius: 16px;
-  background: rgba(37, 20, 62, 0.9);
-  border: 1px solid rgba(255, 209, 138, 0.45);
+  background: rgba(46, 22, 72, 0.94);
+  border: 1.1px solid rgba(255, 209, 138, 0.52);
   padding: 12px;
   display: flex;
   align-items: center;
@@ -1624,7 +1798,7 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
   height: 56px;
   border-radius: 12px;
   background: #140826;
-  border: 1px solid rgba(255, 209, 138, 0.55);
+  border: 1px solid rgba(255, 209, 138, 0.62);
   display: grid;
   place-items: center;
   color: var(--gold-primary);
@@ -1635,8 +1809,8 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
   width: 48px;
   height: 58px;
   border-radius: 12px;
-  background: linear-gradient(155deg, rgba(255, 209, 138, 0.22), rgba(36, 16, 56, 0.9));
-  border: 1.2px solid rgba(255, 209, 138, 0.65);
+  background: linear-gradient(155deg, rgba(255, 209, 138, 0.25), rgba(36, 16, 56, 0.94));
+  border: 1.2px solid rgba(255, 209, 138, 0.68);
   display: grid;
   place-items: center;
   color: var(--gold-primary);
@@ -1649,8 +1823,8 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
   border-radius: 6px;
   font-size: 10.5px;
   font-weight: 700;
-  background: rgba(0, 229, 255, 0.16);
-  color: var(--cyan-accent);
+  background: rgba(56, 189, 248, 0.2);
+  color: #bae6fd;
 }
 
 .badge-gold {
@@ -1659,8 +1833,8 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
   border-radius: 6px;
   font-size: 10.5px;
   font-weight: 700;
-  background: rgba(255, 209, 138, 0.18);
-  color: var(--gold-soft);
+  background: rgba(255, 209, 138, 0.22);
+  color: var(--gold-light);
 }
 
 /* =========================================================
@@ -1736,8 +1910,10 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
   left: 0;
   bottom: 52px;
   min-width: 215px;
-  padding: 10px 12px;
-  border-radius: 20px;
+  padding: 8px 10px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(102, 54, 114, 0.94), rgba(42, 20, 62, 0.97)) !important;
+  border: 1.5px solid rgba(255, 209, 138, 0.82) !important;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -1758,8 +1934,9 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
 .plus-popover button {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 9px;
-  padding: 8px 8px;
+  padding: 9px 10px;
   border-radius: 12px;
   font-size: 13px;
   font-weight: 700;
@@ -1768,8 +1945,13 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
   transition: background 0.18s ease;
 }
 
+.plus-popover button.active-pop {
+  background: rgba(255, 209, 138, 0.18);
+  color: var(--gold-light);
+}
+
 .plus-popover button:hover {
-  background: rgba(255, 209, 138, 0.14);
+  background: rgba(255, 209, 138, 0.16);
 }
 
 .popover-sep {
@@ -1782,10 +1964,10 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
   height: 38px;
   padding: 0 13px;
   border-radius: 99px;
-  background: rgba(86, 41, 99, 0.62);
-  border: 1.4px solid rgba(255, 209, 138, 0.72);
+  background: rgba(74, 34, 92, 0.82);
+  border: 1.4px solid rgba(255, 209, 138, 0.78);
   box-shadow: 0 0 12px rgba(255, 209, 138, 0.22), inset 0 1px 1px rgba(255, 240, 210, 0.3);
-  color: var(--gold-primary);
+  color: var(--gold-light);
   display: flex;
   align-items: center;
   gap: 7px;
@@ -1798,15 +1980,15 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
 
 .bar-tool-pill:hover,
 .bar-tool-pill.active {
-  background: rgba(114, 54, 132, 0.85);
-  border-color: var(--gold-primary);
-  box-shadow: 0 0 16px rgba(255, 209, 138, 0.36);
+  background: rgba(114, 54, 132, 0.92);
+  border-color: var(--gold-light);
+  box-shadow: 0 0 16px rgba(255, 209, 138, 0.4);
 }
 
 .bar-divider {
   height: 22px;
   width: 1px;
-  background: rgba(255, 209, 138, 0.4);
+  background: rgba(255, 209, 138, 0.45);
   flex: none;
 }
 
@@ -1820,11 +2002,11 @@ html[dir="rtl"] .drawer-overlay.open .drawer-panel {
   padding: 0 10px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--gold-primary);
+  color: var(--text-primary);
 }
 
 .composer-input::placeholder {
-  color: rgba(255, 209, 138, 0.72);
+  color: rgba(255, 209, 138, 0.78);
 }
 
 .btn-send {
@@ -2295,11 +2477,11 @@ body.desktop-hide-atmosphere #mainBgCanvas {
   position: fixed;
   inset: 0;
   z-index: 95;
-  background: linear-gradient(180deg, #1b0e2e 0%, #120922 50%, #1b0e2e 100%);
+  background: linear-gradient(180deg, #211033 0%, #150924 52%, #211033 100%);
   display: none;
   flex-direction: column;
   justify-content: space-between;
-  padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+  padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
 }
 
 .live-voice-overlay.open {
@@ -2316,28 +2498,42 @@ body.desktop-hide-atmosphere #mainBgCanvas {
 .live-status-pill {
   padding: 7px 14px;
   border-radius: 99px;
-  background: rgba(37, 20, 62, 0.92);
-  border: 1px solid rgba(255, 209, 138, 0.55);
+  background: var(--cosmic-card);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
-  color: var(--gold-primary);
+  color: #ffffff;
+}
+
+.live-lang-pill {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 18px;
+  background: var(--cosmic-card);
+  border: 1px solid rgba(255, 209, 138, 0.62);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .live-eq-7 {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 36px;
+  gap: 5px;
+  height: 34px;
 }
 
 .live-eq-7 span {
-  width: 5px;
+  width: 4.5px;
   height: 10px;
-  border-radius: 4px;
+  border-radius: 3px;
   background: var(--gold-light);
   transition: height 0.2s ease;
 }
@@ -2353,27 +2549,72 @@ body.desktop-hide-atmosphere #mainBgCanvas {
 .live-eq-7.animating span:nth-child(6) { animation-delay: 0.1s; }
 
 @keyframes liveEqBounce {
-  0%, 100% { height: 8px; opacity: 0.6; }
-  50% { height: 32px; opacity: 1; }
+  0%, 100% { height: 7px; opacity: 0.65; }
+  50% { height: 30px; opacity: 1; }
+}
+
+.live-keyboard-bar {
+  width: min(540px, 100%);
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 22px;
+  background: var(--cosmic-card);
+  border: 1px solid var(--gold-border);
+}
+
+.live-keyboard-bar.open {
+  display: flex;
+}
+
+.live-keyboard-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  height: 38px;
+  font-size: 13.5px;
+  color: #ffffff;
+}
+
+.live-keyboard-input::placeholder {
+  color: rgba(255, 255, 255, 0.52);
 }
 
 .live-controls-bar {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding-top: 8px;
+  justify-content: space-evenly;
+  width: min(520px, 100%);
+  margin: 0 auto;
+  padding-top: 6px;
+}
+
+.live-silence-pill {
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: 24px;
+  background: var(--cosmic-card);
+  border: 1.2px solid rgba(255, 209, 138, 0.55);
+  color: var(--gold-light);
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .live-end-btn {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  background: #e11d48;
+  background: #dc2626;
+  border: 1px solid #ef4444;
   color: #fff;
   display: grid;
   place-items: center;
-  box-shadow: 0 8px 24px rgba(225, 29, 72, 0.55);
+  box-shadow: 0 8px 24px rgba(220, 38, 38, 0.5);
 }
 
 /* =========================================================
@@ -2411,9 +2652,21 @@ body.is-mobile-view.desktop-phone-frame .app-stage {
     inset 0 1px 0 rgba(255, 248, 231, 0.35);
 }
 
-/* APK uses clean Cosmic Purple starry backdrop without hieroglyphic side strips */
+/* APK LiquidGlassBackground.kt includes slim golden hieroglyphic side pilasters */
 body.is-mobile-view .hiero-pillar {
-  display: none;
+  top: 94px;
+  bottom: 84px;
+  width: 19px;
+  font-size: 9.5px;
+  opacity: 0.78;
+}
+
+body.is-mobile-view .hiero-pillar.left {
+  left: 3px;
+}
+
+body.is-mobile-view .hiero-pillar.right {
+  right: 3px;
 }
 
 /* Hide Desktop Topbar & Show APK Bronze-Gold Top Arch Header (RamsesHeader.kt) */
@@ -2458,8 +2711,8 @@ body.is-mobile-view .mobile-top-arch::after {
 }
 
 body.is-mobile-view .mobile-arch-logo {
-  width: 54px;
-  height: 54px;
+  width: 56px;
+  height: 56px;
   border-radius: 16px;
   object-fit: cover;
   border: 1.5px solid rgba(255, 209, 138, 0.88);
@@ -2471,8 +2724,8 @@ body.is-mobile-view .mobile-top-circle {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: rgba(36, 22, 56, 0.85);
-  border: 1.5px solid rgba(255, 209, 138, 0.72);
+  background: rgba(36, 22, 56, 0.88);
+  border: 1.5px solid rgba(255, 209, 138, 0.75);
   color: var(--gold-primary);
   display: grid;
   place-items: center;
@@ -2499,15 +2752,16 @@ body.is-mobile-view .drawer-control-box {
 
 body.is-mobile-view .stage-3d-area {
   flex: 1 1 auto;
-  min-height: 180px;
+  min-height: 200px;
   width: 100%;
   transition: flex 0.28s ease, height 0.28s ease;
 }
 
+/* Matches MainActivity.kt active chat 268.dp frameless character height */
 body.is-mobile-view.mobile-chat-active .stage-3d-area {
-  flex: 0 0 185px;
-  height: 185px;
-  min-height: 185px;
+  flex: 0 0 clamp(210px, 31dvh, 268px);
+  height: clamp(210px, 31dvh, 268px);
+  min-height: 210px;
 }
 
 body.is-mobile-view:not(.mobile-tab-home) .stage-3d-area {
@@ -2536,15 +2790,16 @@ body.is-mobile-view.mobile-tab-home:not(.mobile-chat-active) .chat-panel {
 }
 
 body.is-mobile-view .chat-scroll-body {
-  padding: 10px 18px 8px;
+  padding: 6px 24px 10px;
 }
 
 /* Mobile APK Liquid Glass Input Bar (RamsesInputBar.kt) */
 body.is-mobile-view .bottom-bar {
-  width: calc(100% - 36px);
-  margin: 4px auto 8px;
-  height: 54px;
-  padding: 0 10px;
+  width: calc(100% - 48px);
+  margin: 4px auto 6px;
+  min-height: 54px;
+  height: auto;
+  padding: 7px 10px;
   gap: 6px;
   flex: none;
 }
@@ -2562,7 +2817,9 @@ body.is-mobile-view .bar-divider {
   background: rgba(255, 209, 138, 0.40);
 }
 
+/* Dynamic Send Button on Mobile matching RamsesInputBar.kt */
 body.is-mobile-view .btn-send {
+  display: none;
   width: 36px;
   height: 36px;
   padding: 0;
@@ -2570,8 +2827,19 @@ body.is-mobile-view .btn-send {
   justify-content: center;
 }
 
+body.is-mobile-view .bottom-bar.has-text .btn-send {
+  display: flex;
+}
+
 body.is-mobile-view .btn-send span.send-text {
   display: none;
+}
+
+body.is-mobile-view .btn-mic {
+  width: 36px;
+  height: 36px;
+  background: rgba(86, 41, 99, 0.45);
+  border: 1px solid rgba(255, 209, 138, 0.6);
 }
 
 body.is-mobile-view .btn-voice-wave {
@@ -2594,9 +2862,9 @@ body.is-mobile-view .mobile-bottom-nav {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   align-items: center;
-  padding: 6px 10px max(8px, env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, rgba(33, 15, 48, 0.82), rgba(52, 24, 69, 0.94));
-  border-top: 1.5px solid rgba(255, 209, 138, 0.68);
+  padding: 6px 12px max(8px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(33, 15, 48, 0.76), rgba(52, 24, 69, 0.92));
+  border-top: 1.5px solid rgba(255, 209, 138, 0.65);
   position: relative;
   z-index: 26;
   flex: none;
@@ -2608,12 +2876,12 @@ body.is-mobile-view .mob-nav-btn {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-height: 48px;
+  min-height: 52px;
   color: rgba(255, 209, 138, 0.85);
 }
 
 body.is-mobile-view .mob-nav-icon-badge {
-  padding: 5px 10px;
+  padding: 6px;
   border-radius: 12px;
   border: 1px solid transparent;
   display: grid;
@@ -2622,8 +2890,8 @@ body.is-mobile-view .mob-nav-icon-badge {
 }
 
 body.is-mobile-view .mob-nav-btn.active .mob-nav-icon-badge {
-  background: rgba(255, 209, 138, 0.16);
-  border-color: rgba(255, 209, 138, 0.55);
+  background: rgba(255, 209, 138, 0.15);
+  border-color: rgba(255, 209, 138, 0.50);
   box-shadow: 0 0 12px rgba(255, 209, 138, 0.35);
   color: var(--gold-primary);
 }
@@ -2842,6 +3110,10 @@ body.is-mobile-view .mob-nav-label {
 
           <!-- TAB 4: LIBRARY (MATCHING LibraryTabView in AlphaGoTabs.kt) -->
           <div class="tab-section" id="tabSectionLIBRARY"></div>
+
+          <button type="button" class="scroll-bottom-fab" id="scrollBottomFab" aria-label="Scroll to bottom">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 5v14m-6-6l6 6 6-6"/></svg>
+          </button>
         </div>
       </aside>
 
@@ -3164,52 +3436,65 @@ body.is-mobile-view .mob-nav-label {
 
     <div class="live-status-pill">
       <span class="status-dot"></span>
-      <span id="liveTitleText">ألفا جو لايف • Alpha Go Live</span>
+      <span id="liveStatusLabel">متصل وجاهز</span>
       <span id="liveTimer">00:00</span>
     </div>
 
-    <button type="button" class="gold-circle-btn" id="liveLangBtn" aria-label="Language">
-      <span id="liveLangBadge" style="font-size:11px;font-weight:800;">AR</span>
+    <button type="button" class="live-lang-pill" id="liveLangBtn" aria-label="Language">
+      <span id="liveLangBadge">🇪🇬 عربي</span>
     </button>
   </div>
 
-  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0;padding:10px 0;">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0;padding:8px 0;width:100%;">
     <div class="live-glb-stage" id="liveAvatarTap" title="Drag to rotate • Tap to greet">
       <div id="liveGlbCanvasWrap"></div>
       <div class="glb-holo-loader" id="liveExplorerFallbackHolo" aria-label="Loading Alpha Go Live 3D"></div>
     </div>
 
-    <div class="live-eq-7 animating" id="liveEq7">
+    <div id="liveTitleText" style="font-size:15px;font-weight:800;color:var(--gold-primary);text-align:center;">ألفا جو لايف • Alpha Go Live</div>
+
+    <div class="live-eq-7" id="liveEq7">
       <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
     </div>
 
-    <div class="apk-card" style="width:min(540px,100%);max-height:24dvh;overflow-y:auto;">
-      <div style="font-size:11px;color:var(--cyan-accent);font-weight:700;" id="liveTranscriptLine">جاهز للاستماع إليك... اضغط الميكروفون أو اختر سؤالاً.</div>
-      <div style="font-size:13.5px;color:var(--gold-soft);line-height:1.55;" id="liveSpeechLine">أهلاً بك يا بطل! أنا ألفا جو معلم التاريخ الذكي. اسألني في أي درس للمرحلة الإعدادية!</div>
+    <div class="apk-card" style="width:min(540px,100%);min-height:96px;max-height:22dvh;overflow-y:auto;background:var(--cosmic-card);border:1px solid rgba(255,209,138,0.55);padding:12px 14px;gap:6px;">
+      <div style="font-size:11.5px;color:var(--cyan-accent);font-weight:700;" id="liveTranscriptLine">جاهز للاستماع إليك... اضغط الميكروفون أو اختر سؤالاً.</div>
+      <div style="font-size:13.5px;color:var(--text-primary);line-height:1.55;" id="liveSpeechLine">أهلاً بك يا بطل! أنا ألفا جو معلم التاريخ الذكي. اسألني في أي درس للمرحلة الإعدادية!</div>
+    </div>
+
+    <div class="live-keyboard-bar" id="liveKeyboardBar">
+      <input type="text" class="live-keyboard-input" id="liveKeyboardInput" placeholder="اكتب سؤالك هنا..." autocomplete="off">
+      <button type="button" class="btn-send" id="liveKeyboardSendBtn" aria-label="Send live text" style="width:36px;height:36px;padding:0;border-radius:50%;justify-content:center;flex:none;">
+        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 12h14m-6-6l6 6-6 6"/></svg>
+      </button>
     </div>
 
     <div class="apk-chip-scroll" style="justify-content:center;max-width:560px;">
-      <button type="button" class="apk-unit-chip" data-live-q="من هو الملك مينا موحد القطرين؟">الملك مينا</button>
-      <button type="button" class="apk-unit-chip" data-live-q="ما أهمية قناة سيزوستريس في الدولة الوسطى؟">قناة سيزوستريس</button>
-      <button type="button" class="apk-unit-chip" data-live-q="تحدث عن فتح مصر بقيادة عمرو بن العاص">فتح مصر</button>
+      <button type="button" class="apk-unit-chip" id="liveQuickPrompt1" data-live-idx="0">👋 عرفني بنفسك يا ألفا جو</button>
+      <button type="button" class="apk-unit-chip" id="liveQuickPrompt2" data-live-idx="1">🏺 احكيلي قصة تاريخية باختصار</button>
+      <button type="button" class="apk-unit-chip" id="liveQuickPrompt3" data-live-idx="2">❓ اسألني سؤال سريع في التاريخ</button>
     </div>
   </div>
 
   <div class="live-controls-bar">
-    <button type="button" class="gold-circle-btn" id="liveMuteBtn" style="width:48px;height:48px;" title="Mute Speaker">
+    <button type="button" class="gold-circle-btn" id="liveMuteBtn" style="width:48px;height:48px;" title="Mute Speaker" aria-label="Mute Speaker">
       <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5L6 9H2v6h4l5 4V5zm4.54 3.46a5 5 0 010 7.07m2.83-9.9a9 9 0 010 12.73"/></svg>
     </button>
 
-    <button type="button" class="gold-circle-btn" id="liveStopSpeakBtn" style="width:54px;height:48px;border-radius:99px;font-size:12px;font-weight:800;" title="Silence">
-      اسكت
+    <button type="button" class="gold-circle-btn" id="liveKeyboardToggleBtn" style="width:48px;height:48px;" title="Keyboard Input" aria-label="Toggle Keyboard">
+      <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5" stroke-width="1.9"/><path stroke-linecap="round" stroke-width="2" d="M7 10h2m3 0h2m3 0h.01M7 14h10"/></svg>
     </button>
 
-    <button type="button" class="btn-mic" id="liveMicBtn" style="width:54px;height:54px;" title="Speak">
-      <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+    <button type="button" class="btn-mic" id="liveMicBtn" style="width:64px;height:64px;border-width:2px;" title="Speak" aria-label="Speak">
+      <svg width="26" height="26" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
     </button>
 
-    <button type="button" class="live-end-btn" id="liveEndCallBtn" title="End Call">
-      <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 010-1.36C3.36 8.83 7.47 7 12 7s8.64 1.83 11.71 4.72c.39.38.39 1 0 1.36l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 00-2.67-1.85.996.996 0 01-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
+    <button type="button" class="live-silence-pill" id="liveStopSpeakBtn" title="Silence" aria-label="Silence">
+      <span id="liveStopSpeakLabel">اسكت</span>
+    </button>
+
+    <button type="button" class="live-end-btn" id="liveEndCallBtn" title="End Call" aria-label="End Call">
+      <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M4 15c4.5-3.8 11.5-3.8 16 0m-14.2 1.5l1.8-2.2m10.6 2.2l-1.8-2.2"/></svg>
     </button>
   </div>
 </div>
@@ -3910,10 +4195,28 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     document.getElementById('deskTabVideos').textContent = t('tabVideos');
     document.getElementById('deskTabLibrary').textContent = t('tabLibrary');
     document.getElementById('desktopLangLabel').textContent = isAr ? 'عربي / EN' : 'EN / عربي';
-    document.getElementById('liveLangBadge').textContent = isAr ? 'AR' : 'EN';
+    document.getElementById('liveLangBadge').textContent = isAr ? '🇪🇬 عربي' : '🇬🇧 EN';
+    const liveTitleEl = document.getElementById('liveTitleText');
+    if (liveTitleEl) liveTitleEl.textContent = isAr ? 'ألفا جو لايف • Alpha Go Live' : 'Alpha Go Live';
+    const liveStopLbl = document.getElementById('liveStopSpeakLabel');
+    if (liveStopLbl) liveStopLbl.textContent = isAr ? 'اسكت' : 'Silence';
+    const liveStatusLbl = document.getElementById('liveStatusLabel');
+    if (liveStatusLbl) liveStatusLbl.textContent = isAr ? 'متصل وجاهز' : 'Connected & Ready';
+    const liveKbInput = document.getElementById('liveKeyboardInput');
+    if (liveKbInput) liveKbInput.placeholder = isAr ? 'اكتب سؤالك هنا...' : 'Type your question...';
+    const liveChips = isAr
+      ? ['👋 عرفني بنفسك يا ألفا جو', '🏺 احكيلي قصة تاريخية باختصار', '❓ اسألني سؤال سريع في التاريخ']
+      : ['👋 Introduce yourself, Alpha Go', '🏺 Tell me a short history story', '❓ Quiz me on Egyptian history'];
+    ['liveQuickPrompt1', 'liveQuickPrompt2', 'liveQuickPrompt3'].forEach((id, idx) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.textContent = liveChips[idx];
+    });
+
     document.getElementById('drawerDeepSearchBadge').textContent = state.deepSearch ? t('on') : t('off');
     document.getElementById('drawerDeepSearchBadge').classList.toggle('on', state.deepSearch);
     document.getElementById('barDeepResearchBtn').classList.toggle('active', state.deepSearch);
+    const popDeepBtn = document.getElementById('popDeepResearchBtn');
+    if (popDeepBtn) popDeepBtn.classList.toggle('active-pop', state.deepSearch);
 
     document.querySelectorAll('#drawerLangSwitch span').forEach(s => {
       s.classList.toggle('active', s.dataset.lang === state.lang);
@@ -3930,18 +4233,49 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   /* ---------------------------------------------------------
      AUDIO & SPEECH HELPERS (CLEAN ALPHA GO VOICE, NO HIRO CLIPS)
      --------------------------------------------------------- */
-  function speakText(text) {
-    if (!text) return;
+  let activeSpeakBtn = null;
+
+  function stopAllSpeech() {
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
+    }
+    explorerAura.classList.remove('speaking');
+    const liveEq = document.getElementById('liveEq7');
+    if (liveEq) liveEq.classList.remove('animating');
+    if (activeSpeakBtn) {
+      activeSpeakBtn.classList.remove('active');
+      activeSpeakBtn = null;
+    }
+  }
+
+  function speakText(text, sourceBtn = null) {
+    if (!text) return;
+    if (sourceBtn && activeSpeakBtn === sourceBtn && explorerAura.classList.contains('speaking')) {
+      stopAllSpeech();
+      return;
+    }
+    stopAllSpeech();
+    if ('speechSynthesis' in window) {
       const clean = text.replace(/[*_`#📚📖]/g, '');
       const utter = new SpeechSynthesisUtterance(clean);
       const hasArabic = /[\u0600-\u06FF]/.test(clean);
       utter.lang = hasArabic ? 'ar-EG' : 'en-US';
       utter.rate = 1.0;
+      activeSpeakBtn = sourceBtn;
+      if (activeSpeakBtn) activeSpeakBtn.classList.add('active');
       explorerAura.classList.add('speaking');
-      utter.onend = () => explorerAura.classList.remove('speaking');
-      utter.onerror = () => explorerAura.classList.remove('speaking');
+      const liveEq = document.getElementById('liveEq7');
+      if (liveEq && state.isVoiceCallActive) liveEq.classList.add('animating');
+      const finish = () => {
+        explorerAura.classList.remove('speaking');
+        if (liveEq) liveEq.classList.remove('animating');
+        if (activeSpeakBtn === sourceBtn) {
+          if (activeSpeakBtn) activeSpeakBtn.classList.remove('active');
+          activeSpeakBtn = null;
+        }
+      };
+      utter.onend = finish;
+      utter.onerror = finish;
       window.speechSynthesis.speak(utter);
     }
   }
@@ -4244,6 +4578,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     document.getElementById('drawerDeepSearchBadge').textContent = state.deepSearch ? t('on') : t('off');
     document.getElementById('drawerDeepSearchBadge').classList.toggle('on', state.deepSearch);
     document.getElementById('barDeepResearchBtn').classList.toggle('active', state.deepSearch);
+    const popDeepBtn = document.getElementById('popDeepResearchBtn');
+    if (popDeepBtn) popDeepBtn.classList.toggle('active-pop', state.deepSearch);
     updateSettingsUI();
     showToast(state.deepSearch
       ? (state.lang === 'ar' ? 'تم تفعيل البحث العميق في الكتب' : 'Deep Book Search Enabled')
@@ -4365,6 +4701,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
       .filter(w => w.length >= 2);
     const hits = [];
     for (const b of state.books) {
+      const bookId = b.data.book.bookId;
       const bookTitle = b.data.book.title;
       for (const ch of (b.data.chunks || [])) {
         const hay = `${ch.title} ${ch.folderTitle} ${ch.content} ${(ch.keywords || []).join(' ')}`.toLowerCase();
@@ -4375,7 +4712,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
           }
         });
         if (score > 0) {
-          hits.push({ score, bookTitle, chunk: ch });
+          hits.push({ score, bookId, bookTitle, chunk: ch });
         }
       }
     }
@@ -4773,6 +5110,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     const isAr = state.lang === 'ar';
     const query = promptInput.value.trim() || (isAr ? 'مظاهر الحضارة المصرية القديمة وعصر بناة الأهرام' : 'Ancient Egyptian Civilization & Old Kingdom');
     promptInput.value = '';
+    syncComposerHasText();
 
     const card = document.createElement('div');
     card.className = 'anim-card';
@@ -4814,8 +5152,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
       desc.innerHTML = isAr
         ? `<strong>اكتمل البحث العميق:</strong> تم استخراج أفضل النتائج الموثقة لـ <em>"${query}"</em>.`
         : `<strong>Deep Research Complete:</strong> Compiled curriculum-grounded insights for <em>"${query}"</em>.`;
-      const reply = await generateAlphaGoReply(query, true);
-      appendAiMessage(reply);
+      const result = await generateAlphaGoResult(query, true);
+      appendAiMessage(result.text, result.ragHits);
       scrollChatToBottom();
     }, 1450);
   }
@@ -4830,13 +5168,19 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     if (!file) return;
     ensureMobileChatActive();
     const isAr = state.lang === 'ar';
+    const previewUrl = URL.createObjectURL(file);
 
     const userBubble = document.createElement('div');
     userBubble.className = 'msg-user';
-    userBubble.textContent = isAr ? `تم رفع صورة: ${file.name}` : `Image uploaded: ${file.name}`;
+    const thumbImg = document.createElement('img');
+    thumbImg.className = 'msg-user-img';
+    thumbImg.src = previewUrl;
+    thumbImg.alt = file.name;
+    userBubble.appendChild(thumbImg);
+    const caption = document.createElement('div');
+    caption.textContent = isAr ? `تم إرسال صورة: ${file.name}` : `Image sent: ${file.name}`;
+    userBubble.appendChild(caption);
     chatFeed.appendChild(userBubble);
-
-    const previewUrl = URL.createObjectURL(file);
     const card = document.createElement('div');
     card.className = 'anim-card';
     card.innerHTML = `
@@ -4951,9 +5295,35 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   /* ---------------------------------------------------------
      3. CHAT SUBMISSION (LIVE GEMINI API + OFFLINE CURRICULUM RAG)
      --------------------------------------------------------- */
-  async function generateAlphaGoReply(userText, forceRag = false) {
+  function syncComposerHasText() {
+    const bar = document.getElementById('bottomComposerBar');
+    if (bar && promptInput) {
+      bar.classList.toggle('has-text', promptInput.value.trim().length > 0);
+    }
+  }
+
+  function syncScrollBottomFab() {
+    const fab = document.getElementById('scrollBottomFab');
+    if (!fab || !chatScrollBody) return;
+    const distFromBottom = chatScrollBody.scrollHeight - chatScrollBody.scrollTop - chatScrollBody.clientHeight;
+    fab.classList.toggle('visible', state.activeTab === 'HOME' && distFromBottom > 110);
+  }
+
+  if (chatScrollBody) {
+    chatScrollBody.addEventListener('scroll', syncScrollBottomFab);
+  }
+  const scrollBottomFabBtn = document.getElementById('scrollBottomFab');
+  if (scrollBottomFabBtn) {
+    scrollBottomFabBtn.addEventListener('click', () => {
+      if (chatScrollBody) {
+        chatScrollBody.scrollTo({ top: chatScrollBody.scrollHeight, behavior: 'smooth' });
+      }
+    });
+  }
+
+  async function generateAlphaGoResult(userText, forceRag = false) {
     const isAr = state.lang === 'ar';
-    const ragHits = (state.deepSearch || forceRag) ? findBestRagChunks(userText, 3) : [];
+    const ragHits = (state.deepSearch || forceRag) ? findBestRagChunks(userText, 4) : [];
     const ragContext = ragHits.map(h => `[${h.bookTitle} • ص ${h.chunk.pageRange}] ${h.chunk.title}:\n${h.chunk.content}`).join('\n\n');
 
     if (state.geminiKey.trim().length > 10) {
@@ -4977,7 +5347,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
         if (res.ok) {
           const data = await res.json();
           const out = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (out) return out.trim();
+          if (out) return { text: out.trim(), ragHits };
         }
       } catch (e) {
         console.warn('Gemini REST fallback to local RAG:', e);
@@ -4986,40 +5356,153 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
     if (ragHits.length > 0) {
       const top = ragHits[0];
-      return isAr
+      const text = isAr
         ? `📖 من كتاب «${top.bookTitle}» (ص ${top.chunk.pageRange}) — ${top.chunk.title}:\n\n${top.chunk.content}`
         : `📖 From "${top.bookTitle}" (p. ${top.chunk.pageRange}) — ${top.chunk.title}:\n\n${top.chunk.content}`;
+      return { text, ragHits };
     }
 
-    return isAr
+    const fallbackText = isAr
       ? `أهلاً بك! سؤالك «${userText}» مسجّل مع ألفا جو. جرّب استخدام كلمات من دروس التاريخ (مثل: مينا، زوسر، حتشبسوت، رمسيس الثاني، صلاح الدين، الحملة الفرنسية، محمد علي) أو أضف مفتاح Gemini API من الإعدادات لإجابات شاملة في كل المواد!`
       : `Alpha Go received: "${userText}". Try keywords from Egyptian History (Mena, Zoser, Hatshepsut, Ramses II, Salah El-Din, Muhammad Ali), or add your Gemini API key in Settings for full generative answers!`;
+    return { text: fallbackText, ragHits: [] };
   }
 
-  function appendAiMessage(replyText) {
+  async function generateAlphaGoReply(userText, forceRag = false) {
+    const res = await generateAlphaGoResult(userText, forceRag);
+    return res.text;
+  }
+
+  function conciseSourceTitle(bookTitle) {
+    if (!bookTitle) return 'Alpha Go Library';
+    return bookTitle.replace(/^كتاب\s+/, '').trim();
+  }
+
+  function appendAiMessage(replyText, ragHits = []) {
+    const isAr = state.lang === 'ar';
     const aiBubble = document.createElement('div');
     aiBubble.className = 'msg-ai';
 
-    const textSpan = document.createElement('div');
-    textSpan.textContent = replyText;
-    aiBubble.appendChild(textSpan);
+    const speakerSvg = '<svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5L6 9H3v6h3l5 4V5zm4.5 3.5a5 5 0 010 7m2.8-9.8a9 9 0 010 12.6"/></svg>';
+    const copySvg = '<svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" stroke-width="1.9"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
+    const checkSvg = '<svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"/></svg>';
 
-    const actions = document.createElement('div');
-    actions.className = 'msg-ai-actions';
-    actions.innerHTML = `<span>Alpha Go AI</span>`;
+    const header = document.createElement('div');
+    header.className = 'msg-ai-header';
+
+    const identity = document.createElement('div');
+    identity.className = 'msg-ai-identity';
+    identity.innerHTML = `
+      <img src="web-assets/images/alpha_go_logo.jpg" alt="Alpha Go" class="msg-ai-avatar">
+      <div class="msg-ai-meta">
+        <span class="msg-ai-name">${isAr ? 'ألفا جو' : 'Alpha Go'}</span>
+        <span class="msg-ai-sub">${isAr ? 'إجابة موثقة من كتب المكتبة • Alpha Go' : 'Grounded in Library Books • Alpha Go'}</span>
+      </div>
+    `;
+
+    const tools = document.createElement('div');
+    tools.className = 'msg-ai-tools';
 
     const speakBtn = document.createElement('button');
     speakBtn.type = 'button';
-    speakBtn.className = 'msg-speak-btn';
-    speakBtn.textContent = `🔊 ${t('listen')}`;
-    speakBtn.addEventListener('click', () => speakText(replyText));
-    actions.appendChild(speakBtn);
+    speakBtn.className = 'msg-icon-btn';
+    speakBtn.setAttribute('aria-label', t('listen'));
+    speakBtn.title = t('listen');
+    speakBtn.innerHTML = speakerSvg;
+    speakBtn.addEventListener('click', () => speakText(replyText, speakBtn));
 
-    aiBubble.appendChild(actions);
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'msg-icon-btn copy-btn';
+    copyBtn.setAttribute('aria-label', isAr ? 'نسخ النص' : 'Copy text');
+    copyBtn.title = isAr ? 'نسخ النص' : 'Copy text';
+    copyBtn.innerHTML = copySvg;
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(replyText);
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = replyText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      copyBtn.classList.add('copied');
+      copyBtn.innerHTML = checkSvg;
+      showToast(isAr ? 'تم نسخ النص' : 'Copied text');
+      setTimeout(() => {
+        copyBtn.classList.remove('copied');
+        copyBtn.innerHTML = copySvg;
+      }, 1500);
+    });
+
+    tools.appendChild(speakBtn);
+    tools.appendChild(copyBtn);
+    header.appendChild(identity);
+    header.appendChild(tools);
+    aiBubble.appendChild(header);
+
+    const bodyEl = document.createElement('div');
+    bodyEl.className = 'msg-ai-body';
+    bodyEl.textContent = replyText;
+    aiBubble.appendChild(bodyEl);
+
+    if (Array.isArray(ragHits) && ragHits.length > 0) {
+      const uniqueHits = [];
+      const seen = new Set();
+      for (const h of ragHits) {
+        const key = `${h.bookId || h.bookTitle}_${h.chunk?.pageRange || ''}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          uniqueHits.push(h);
+        }
+        if (uniqueHits.length >= 4) break;
+      }
+
+      if (uniqueHits.length > 0) {
+        const srcWrap = document.createElement('div');
+        srcWrap.className = 'msg-sources-wrap';
+        const srcTitle = document.createElement('div');
+        srcTitle.className = 'msg-sources-title';
+        srcTitle.textContent = isAr ? 'المصادر:' : 'Sources:';
+        srcWrap.appendChild(srcTitle);
+
+        uniqueHits.forEach(h => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'msg-source-row';
+          const pageTxt = h.chunk?.pageRange ? (isAr ? `ص ${h.chunk.pageRange}` : `p. ${h.chunk.pageRange}`) : '';
+          row.innerHTML = `
+            <span class="msg-source-left">
+              <span>📖</span>
+              <span class="msg-source-name">${conciseSourceTitle(h.bookTitle)}</span>
+            </span>
+            ${pageTxt ? `<span class="msg-source-page">${pageTxt}</span>` : ''}
+          `;
+          row.addEventListener('click', () => {
+            if (h.bookId) {
+              openBookReader(h.bookId);
+              const searchInp = document.getElementById('readerSearchInput');
+              if (searchInp && h.chunk?.title) {
+                searchInp.value = h.chunk.title;
+                searchInp.dispatchEvent(new Event('input'));
+              }
+            } else {
+              switchTab('LIBRARY');
+            }
+          });
+          srcWrap.appendChild(row);
+        });
+        aiBubble.appendChild(srcWrap);
+      }
+    }
+
     chatFeed.appendChild(aiBubble);
     scrollChatToBottom();
+    syncScrollBottomFab();
     if (state.autoSpeakReplies) {
-      speakText(replyText);
+      speakText(replyText, speakBtn);
     }
   }
 
@@ -5032,17 +5515,22 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     userBubble.className = 'msg-user';
     userBubble.textContent = text;
     chatFeed.appendChild(userBubble);
-    if (typeof overrideText !== 'string') promptInput.value = '';
+    if (typeof overrideText !== 'string') {
+      promptInput.value = '';
+      syncComposerHasText();
+    }
     scrollChatToBottom();
+    syncScrollBottomFab();
 
     explorerAura.classList.add('excited');
     setTimeout(() => explorerAura.classList.remove('excited'), 650);
 
-    const reply = await generateAlphaGoReply(text);
-    appendAiMessage(reply);
+    const result = await generateAlphaGoResult(text);
+    appendAiMessage(result.text, result.ragHits);
   }
 
   document.getElementById('sendBtn').addEventListener('click', () => submitMessage());
+  promptInput.addEventListener('input', syncComposerHasText);
   promptInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') submitMessage();
   });
@@ -5064,19 +5552,26 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     rec.lang = state.lang === 'ar' ? 'ar-EG' : 'en-US';
     rec.interimResults = false;
     buttonEl.classList.add('recording');
+    const liveEq = document.getElementById('liveEq7');
+    if (liveEq && state.isVoiceCallActive) liveEq.classList.add('animating');
     showToast(state.lang === 'ar' ? 'جاري الاستماع لصوتك...' : 'Listening...');
     rec.onresult = (e) => {
       const transcript = e.results?.[0]?.[0]?.transcript || '';
       if (transcript) onResultCallback(transcript);
     };
-    rec.onend = () => buttonEl.classList.remove('recording');
-    rec.onerror = () => buttonEl.classList.remove('recording');
+    const cleanupRec = () => {
+      buttonEl.classList.remove('recording');
+      if (liveEq && !explorerAura.classList.contains('speaking')) liveEq.classList.remove('animating');
+    };
+    rec.onend = cleanupRec;
+    rec.onerror = cleanupRec;
     rec.start();
   }
 
   document.getElementById('micBtn').addEventListener('click', (e) => {
     startVoiceRecognition((transcript) => {
       promptInput.value = transcript;
+      syncComposerHasText();
       submitMessage(transcript);
     }, e.currentTarget);
   });
@@ -5109,17 +5604,20 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     voiceWaveBtn.setAttribute('aria-pressed', 'false');
     voiceCallHud.classList.remove('active');
     clearInterval(liveTimerInterval);
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    explorerAura.classList.remove('speaking');
+    stopAllSpeech();
+    const kbBar = document.getElementById('liveKeyboardBar');
+    if (kbBar) kbBar.classList.remove('open');
     const overlay = document.getElementById('liveVoiceOverlay');
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
   }
 
   async function askInLiveCall(question) {
-    document.getElementById('liveTranscriptLine').textContent = question;
+    const cleanQ = (question || '').trim();
+    if (!cleanQ) return;
+    document.getElementById('liveTranscriptLine').textContent = cleanQ;
     document.getElementById('liveSpeechLine').textContent = state.lang === 'ar' ? 'جاري البحث والتفكير...' : 'Thinking...';
-    const reply = await generateAlphaGoReply(question, true);
+    const reply = await generateAlphaGoReply(cleanQ, true);
     document.getElementById('liveSpeechLine').textContent = reply;
     if (!isLiveMuted) speakText(reply);
   }
@@ -5129,14 +5627,13 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   document.getElementById('liveCloseBtn').addEventListener('click', closeLiveVoiceOverlay);
   document.getElementById('liveEndCallBtn').addEventListener('click', closeLiveVoiceOverlay);
   document.getElementById('liveStopSpeakBtn').addEventListener('click', () => {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    explorerAura.classList.remove('speaking');
+    stopAllSpeech();
     showToast(state.lang === 'ar' ? 'تم إيقاف الصوت' : 'Speech stopped');
   });
   document.getElementById('liveMuteBtn').addEventListener('click', (e) => {
     isLiveMuted = !isLiveMuted;
     e.currentTarget.style.opacity = isLiveMuted ? '0.45' : '1';
-    if (isLiveMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (isLiveMuted) stopAllSpeech();
   });
   document.getElementById('liveLangBtn').addEventListener('click', () => {
     state.lang = state.lang === 'ar' ? 'en' : 'ar';
@@ -5145,8 +5642,34 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   document.getElementById('liveMicBtn').addEventListener('click', (e) => {
     startVoiceRecognition((transcript) => askInLiveCall(transcript), e.currentTarget);
   });
-  document.querySelectorAll('[data-live-q]').forEach(btn => {
-    btn.addEventListener('click', () => askInLiveCall(btn.dataset.liveQ));
+
+  const liveKbToggleBtn = document.getElementById('liveKeyboardToggleBtn');
+  const liveKbBar = document.getElementById('liveKeyboardBar');
+  const liveKbInput = document.getElementById('liveKeyboardInput');
+  const liveKbSendBtn = document.getElementById('liveKeyboardSendBtn');
+  if (liveKbToggleBtn && liveKbBar) {
+    liveKbToggleBtn.addEventListener('click', () => {
+      const opening = !liveKbBar.classList.contains('open');
+      liveKbBar.classList.toggle('open', opening);
+      liveKbToggleBtn.style.borderColor = opening ? 'var(--cyan-accent)' : '';
+      if (opening && liveKbInput) liveKbInput.focus();
+    });
+  }
+  if (liveKbSendBtn && liveKbInput) {
+    const sendLiveKb = () => {
+      const q = liveKbInput.value.trim();
+      if (!q) return;
+      liveKbInput.value = '';
+      askInLiveCall(q);
+    };
+    liveKbSendBtn.addEventListener('click', sendLiveKb);
+    liveKbInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendLiveKb();
+    });
+  }
+
+  document.querySelectorAll('[data-live-idx]').forEach(btn => {
+    btn.addEventListener('click', () => askInLiveCall(btn.textContent.trim()));
   });
 
   /* ---------------------------------------------------------
@@ -5301,15 +5824,12 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
         const mats = Array.isArray(node.material) ? node.material : [node.material];
         mats.forEach(mat => {
           if (!mat) return;
-          if (isArtifact) {
-            mat.side = THREE.DoubleSide;
-            if (typeof mat.metalness === 'number' && mat.metalness > 0.35) {
-              mat.metalness = 0.0;
-            }
-          } else {
-            if (typeof mat.envMapIntensity === 'number') {
-              mat.envMapIntensity = 0.85;
-            }
+          mat.side = THREE.DoubleSide;
+          if (typeof mat.metalness === 'number' && mat.metalness > (isArtifact ? 0.35 : 0.25)) {
+            mat.metalness = 0.0;
+          }
+          if (typeof mat.envMapIntensity === 'number') {
+            mat.envMapIntensity = isArtifact ? 0.90 : 0.72;
           }
           mat.needsUpdate = true;
         });
@@ -5379,18 +5899,18 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
       }
     }
 
-    scene.add(new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 0.85));
-    scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+    scene.add(new THREE.HemisphereLight(0xf8fafc, 0x2b1742, 0.95));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.34));
 
-    const keyLight = new THREE.DirectionalLight(0xfff5e8, 1.95);
+    const keyLight = new THREE.DirectionalLight(0xfff5e8, 2.05);
     keyLight.position.set(2.4, 4.2, 3.8);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xf8fafc, 0.55);
+    const fillLight = new THREE.DirectionalLight(0xf1f5f9, 0.72);
     fillLight.position.set(-2.8, 1.6, 2.8);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(0xffffff, 0.40);
+    const rimLight = new THREE.DirectionalLight(0xffeedd, 0.45);
     rimLight.position.set(0.0, 2.6, -3.5);
     scene.add(rimLight);
   }
@@ -5402,8 +5922,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMapping = THREE.NeutralToneMapping || THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
     return renderer;
   }
 
@@ -5443,7 +5963,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     }
   }
 
-  let mainRenderer, mainScene, mainCamera, mainPivot, mainMorphMeshes = [], mainClipCtrl = null, orbitRings = [];
+  let mainRenderer, mainScene, mainCamera, mainPivot, mainMorphMeshes = [], mainClipCtrl = null;
   let mainTargetRotY = 0, mainTargetRotX = 0, mainCurrentRotY = 0, mainCurrentRotX = 0;
 
   function updateMainCameraFraming() {
@@ -5474,20 +5994,6 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
       container.appendChild(mainRenderer.domElement);
 
       setupRoyalThreeLights(mainScene, mainRenderer);
-
-      const ringGeo1 = new THREE.TorusGeometry(1.08, 0.016, 12, 72);
-      const ring1 = new THREE.Mesh(ringGeo1, new THREE.MeshBasicMaterial({ color: 0xffd18a, transparent: true, opacity: 0.45 }));
-      ring1.rotation.x = Math.PI / 2.18;
-      ring1.position.y = -1.06;
-      mainScene.add(ring1);
-      orbitRings.push(ring1);
-
-      const ringGeo2 = new THREE.TorusGeometry(0.82, 0.011, 10, 64);
-      const ring2 = new THREE.Mesh(ringGeo2, new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.28 }));
-      ring2.rotation.x = Math.PI / 2.12;
-      ring2.position.y = -1.06;
-      mainScene.add(ring2);
-      orbitRings.push(ring2);
 
       mainPivot = new THREE.Group();
       mainScene.add(mainPivot);
@@ -5556,8 +6062,6 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
         const dt = Math.min(clock.getDelta(), 0.05);
         mainElapsed += dt;
         const t = mainElapsed;
-        if (orbitRings[0]) orbitRings[0].rotation.z += 0.004;
-        if (orbitRings[1]) orbitRings[1].rotation.z -= 0.006;
 
         if (state.autoRotate3D && !dragging) {
           mainTargetRotY += dt * 0.45;
@@ -5795,6 +6299,25 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
   function drawMainBg() {
     mainCtx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
+
+    const nebula = mainCtx.createRadialGradient(
+      mainCanvas.width * 0.5, mainCanvas.height * 0.34, 0,
+      mainCanvas.width * 0.5, mainCanvas.height * 0.34, Math.max(mainCanvas.width, mainCanvas.height) * 0.58
+    );
+    nebula.addColorStop(0, 'rgba(130, 62, 120, 0.22)');
+    nebula.addColorStop(1, 'transparent');
+    mainCtx.fillStyle = nebula;
+    mainCtx.fillRect(0, 0, mainCanvas.width, mainCanvas.height);
+
+    const goldAura = mainCtx.createRadialGradient(
+      mainCanvas.width * 0.5, mainCanvas.height * 0.12, 0,
+      mainCanvas.width * 0.5, mainCanvas.height * 0.12, Math.max(mainCanvas.width, mainCanvas.height) * 0.45
+    );
+    goldAura.addColorStop(0, 'rgba(255, 209, 138, 0.12)');
+    goldAura.addColorStop(1, 'transparent');
+    mainCtx.fillStyle = goldAura;
+    mainCtx.fillRect(0, 0, mainCanvas.width, mainCanvas.height);
+
     mainStars.forEach(s => {
       mainCtx.fillStyle = `rgba(255, 228, 193, ${s.a})`;
       mainCtx.beginPath();
